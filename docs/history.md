@@ -18,9 +18,16 @@ Run #7's write-up is [here](experiments/2026-10-03-run-7.md). The lessons that s
 | 5 | 09-13 → 19 | original fantasy, *The Grain Beneath the Lie* | one warm subagent behind a compressing proxy | 3 measured · 4,554 | $22.85 · $5.02 | cold read 3 / 5 against 0 defects |
 | 6 | 09-25 → 26 | original fantasy, *The Unwritten Surveyor* | role pipeline: architect, cold drafter, gate | 5 · 8,572 | $40.77 · $4.76 | cold read 3.5 / 5 against 0 defects; the user found chapter 1 unreadable |
 | **7** | 10-03 | original fantasy, *Every House Must Eat* | **this room**: seven roles, an in-loop cold reader, a reader ledger | 5 · 22,265 | $70.73 · **$3.18** | **4.5 / 5 from three blind judges**; 18/18 premise facts in their retells |
+| 8 | 10-09 | fanfic, *ember-terraces* ch 1–5 | the room, plus the canon researcher | 5 · 24,040 | $58.39 · $2.43 ($2.17 before judges) | 4 / 5 from three blind judges, unanimous; 12/18 |
+| 9 | 10-10 | *ember-terraces* ch 6–12 | the room | 7 · 34,881 | $68.08 · $1.95 ($1.86 without judges) | 4.5 / 4.5 / 4 on two models; 14/18 |
+| 10 | 10-11 | *ember-terraces* ch 13–14 | the room, plan 11 (ranged continuity reads) | 2 · 13.4k | $23.49 · $1.75 (no panel) | no panel; click-next 4 in all rounds |
+| 11 | 10-18 → 24 | *ember-terraces* ch 15–19 | the room, plan 12 (Contents, ranged bible reads) | 5 · 25,655 | $77.64 · $3.03 ($2.66 without judges; **$1.87 at steady state**, ch 17–18) | 4 / 4.5 from two Opus 5 judges; the Fable seat ran on Opus 5.5 twice (4, 4); 12/18 |
 
 The runs are not a controlled series. The novel, the model, the toolkit and the instrument changed
-between most of them, and each write-up names its own confounds.
+between most of them, and each write-up names its own confounds. From run #8 the cost column
+is all-in (judges, audits, one-offs), then without the judges; steady state, where given, is the
+cost of the run's ordinary chapters only. Re-measure with `tools/trace.py <session> --since <start>
+--chapters`.
 
 ## What each run established
 
