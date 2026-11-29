@@ -215,6 +215,24 @@ editor (7) and clerk (7):
 - [ ] a fold that adds a place files it under a `### <place>` heading in `world.md` §Places, and
       keeps dated events out of the bible (plan 12 P2.4); the map then lists the parts.
 
+## The writer's brief (2026-11-29)
+
+From the [outside-harness study](experiments/2026-11-29-outside-harnesses.md), lever 1 (inkos's
+composer, webnovel-writer's context brief), built by code in `tools/brief.py`. Baseline, run #11:
+the writer paid $7.19 to write its context against $4.67 of output, ~132k re-written at each
+lapse (F7), and $2.90 of a steady chapter's $9.76 (ch 17–18); its round-0 reads of the novel, sized at today's files, 35–66k
+tokens without `world.md` and `canon.md`, 50–86k with them, in 15–26 opens. Offline, today's
+briefs for the same chapters are 30–44k tokens in one open:
+
+- [ ] `room.py approve` printed a `brief` line every chapter, and a sheet started at ACCEPT was
+      approved again after its fold (the brief built from the folded sheet);
+- [ ] the writer opened the brief and no earlier chapter (`*.reads.tsv`); what else of the novel it
+      opened, and by Grep or by section;
+- [ ] the writer's cache writes a spawn and per lapse, against run #11's ~132k;
+- [ ] continuity findings at round 0 against run #11's (ch 15: 5, ch 16: 6, ch 19: 5): a writer starved of a
+      fact shows here first. Any finding on a fact the brief left out names a part to add;
+- [ ] the round-0 draft's time against run #11's.
+
 ## The bench
 
 - [x] the blind panel on two models (`bench.py panel`, `judge--fable`): scores per model, with the
