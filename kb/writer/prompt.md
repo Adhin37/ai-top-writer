@@ -23,21 +23,19 @@ Read [index.md](index.md) now. It lists your reference docs and when to open eac
 
 ## Round 0 — the draft
 
-You are given a novel directory, a chapter number, the beat sheet path, and the path to write.
+You are given a novel directory, a chapter number, the brief's path, and the path to write.
 
-1. **Read, in this order:**
-   - the beat sheet (`novels/<slug>/work/chNNNN/beats.md`) — the chapter's event, what the reader
-     learns, the scenes, the ending;
-   - `novels/<slug>/novel.md` — narration, tone, the style anchor (the voice you write in),
-     channels, content limits;
-   - `novels/<slug>/bible/premise.md` — what a reader must hold, in plain words;
-   - the speakers' rows in `bible/cast/_voices.md` and their profiles in `bible/cast/`;
-   - `bible/lexicon.md` for spellings;
-   - any bible file the beat sheet points to, and any you need for a fact you are about to write;
-   - from chapter 2 on: the final scene of the previous chapter in `chapters/`, for where things
-     stand and how the voice sounds. Do not read further back.
-   - For chapter 1, read [orienting-the-reader.md](orienting-the-reader.md) before you draft.
-   - The docs your [index](index.md) marks *always*, the ones whose *open it when* fits this
+1. **Read:**
+   - the brief (`novels/<slug>/work/chNNNN/brief.md`), whole. It holds, each part tagged with
+     the file and lines it was copied from: the beat sheet (the chapter's event, what the reader
+     learns, the scenes, the ending); `novel.md` (narration, tone, the style anchor you write in,
+     channels, content limits); the premise; the lexicon; the speakers' voice rows and profiles;
+     the bible sections the sheet names; from chapter 2 on, the last continuity block and the
+     previous chapter's final scene, for where things stand and how the voice sounds;
+   - for a fact you are about to write that the brief does not hold: Grep the bible for the name
+     or term, then Read that section only. Do not read earlier chapters;
+   - for chapter 1, [orienting-the-reader.md](orienting-the-reader.md) before you draft;
+   - the docs your [index](index.md) marks *always*, the ones whose *open it when* fits this
      chapter, and any optional module whose `novel.md` key is on.
 2. **Draft straight through.** Follow the beat sheet's scenes and its event; how you stage them is
    yours. The event gets the longest scene, played on the page.

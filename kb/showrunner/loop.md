@@ -75,9 +75,10 @@ while the previous chapter is polished; the writer waits for that chapter's fold
 
 ## 2. Draft — writer
 
-Send the writer dispatch `room.py approve` printed; for a sheet started at ACCEPT, the one `fold`
-printed, after the previous chapter's fold. The writer writes `facts-r0.md` beside
-the draft and ends on `DRAFT READY`.
+Send the writer dispatch `room.py approve` printed. `approve` builds the writer's brief
+(`work/chNNNN/brief.md`) from the sheet, so run it again on a sheet changed since: for a sheet
+started at ACCEPT, `fold` prints the `approve` to run after the previous chapter's fold. The writer
+writes `facts-r0.md` beside the draft and ends on `DRAFT READY`.
 
 ## 3. Read and check — beta reader and continuity editor
 
@@ -116,7 +117,7 @@ ledger's status, the reader's memory and `work/chNNNN/fold.md`, and ends on `CLE
 
 On `CLERK DONE`: `python3 tools/room.py fold novels/{slug} N`. It runs the state check and counts
 the fold file. When chapter N+1's beats started at ACCEPT, it continues that planner,
-`planner-ch(N+1)`, to fold the lines for the bible, then prints the writer for N+1; if that planner
+`planner-ch(N+1)`, to fold the lines for the bible, then prints `room.py approve` for N+1; if that planner
 is still on its beats, send the fold on its `PLANNER DONE beats`. If you never sent it (N+1 is not
 in the run, or a pause came after ACCEPT), `room.py fold … --cold` spawns a fresh one for the fold. Otherwise, if
 the fold has lines, it prints a **planner** described `planner-ch(N+1)` to fold them, continued warm

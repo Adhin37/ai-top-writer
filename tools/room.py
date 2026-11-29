@@ -16,7 +16,8 @@ Steps (NOVEL is the novel directory, N the chapter, K the round):
                                      a chapter N > 1, a fresh re-read of ch01-N-1 comes first
   room.py approve NOVEL N            after PLANNER DONE beats: what loop.md step 1 checks, from the
                                      beat sheet (its event beside the plan row's, the ledger rows
-                                     due, the header's line range), so the sheet is not read whole
+                                     due, the header's line range), so the sheet is not read whole;
+                                     builds the writer's brief (tools/brief.py) and prints the writer
   room.py round NOVEL N K            after DRAFT READY: the round's reading folder, the history
                                      report (ch 3 on); the beta reader and continuity editor (step
                                      3). It never rebuilds a folder the reader worked in (--force)
@@ -29,7 +30,7 @@ Steps (NOVEL is the novel directory, N the chapter, K the round):
   room.py fold NOVEL N               after CLERK DONE: state check, the fold count, the every-10
                                      re-read, the usage pause; the planner's fold and N+1's beats.
                                      When `judge` started N+1's beats at ACCEPT (beside the line
-                                     editor), the fold continues that planner, then the writer;
+                                     editor), the fold continues that planner, then `approve`;
                                      --cold when it was never sent
   room.py adopt NOVEL N READER_ID    after the every-10 fresh reader: files its report, adopts its
                                      notes
@@ -59,6 +60,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import brief  # noqa: E402
 import export_prose  # noqa: E402
 import handback  # noqa: E402
 import reading  # noqa: E402
@@ -181,8 +183,10 @@ def planner_beats(c, warm=True):
 
 
 def writer(c):
-    return dispatch("spawn", "writer", "Novel: %s. Chapter %d. Beat sheet: %s. Write %s."
-                    % (c.novel, c.n, c.wfile("beats.md"), c.wfile("draft-r0.md"))
+    """The brief (tools/brief.py, built by `approve`) holds the beat sheet and the part of the
+    novel it names; the map is for what the brief does not hold."""
+    return dispatch("spawn", "writer", "Novel: %s. Chapter %d. Brief: %s. Write %s."
+                    % (c.novel, c.n, c.wfile("brief.md"), c.wfile("draft-r0.md"))
                     + bible_map_note(c),
                     "writer-ch%02d" % c.n)
 
@@ -575,6 +579,12 @@ def step_approve(c):
     unstepped = [pid for pid, _w, _t in c.nov.pressure() if pid not in stepped]
     if unstepped:
         out.append("pressure line steps no %s" % ", ".join(unstepped))
+    try:
+        path, made = brief.build(c.abs(c.novel), c.n)
+    except ValueError as exc:
+        raise Stop(str(exc))
+    out.append("brief %s %s (the writer reads it, not the beat sheet and the bible)"
+               % (c.rel(path), made))
     then = ("then: approve it as written, or send the planner back saying which test it fails "
             "(loop.md step 1). Approved, send the writer%s:" % (
                 " (a sheet started at chapter %d's ACCEPT: after room.py fold %s %d)"
@@ -753,9 +763,11 @@ def step_fold(c, cold=False):
         head = ("on PLANNER DONE fold, with the beat sheet approved" if count
                 else "with the beat sheet approved")
         then = "\n".join(([then] if then else []) + [
-            "then, for chapter %d (when it is in the run), %s, send the writer:" % (nxt.n, head)])
+            "then, for chapter %d (when it is in the run), %s: python3 tools/room.py approve %s %d "
+            "(it builds the writer's brief from the folded sheet and prints the writer)"
+            % (nxt.n, head, c.novel, nxt.n)])
         k, _ = last_round(c)
-        return lines, dispatches, then + render([], [writer(nxt)]), [planner_ahead(c, k or 0)]
+        return lines, dispatches, then, [planner_ahead(c, k or 0)]
     if count:
         dispatches.append(planner_fold(c))
         with open(c.abs(c.wfile(FOLDER)), "w", encoding="utf-8") as fh:

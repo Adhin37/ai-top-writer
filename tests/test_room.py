@@ -84,8 +84,10 @@ class RoomTest(unittest.TestCase):
         self.fx.write("work/ch0001/beats.md", "# Ch 1\nevent    x\n")
         code, out = self.run_room("approve", self.novel, "1")
         self.assertIn('Approved, send the writer:\n\n@ spawn writer as "writer-ch01"\nNovel: '
-                      'novels/long-ebb. Chapter 1. Beat sheet: novels/long-ebb/work/ch0001/'
-                      'beats.md. Write novels/long-ebb/work/ch0001/draft-r0.md.', out)
+                      'novels/long-ebb. Chapter 1. Brief: novels/long-ebb/work/ch0001/'
+                      'brief.md. Write novels/long-ebb/work/ch0001/draft-r0.md.', out)
+        self.assertIn("brief novels/long-ebb/work/ch0001/brief.md ", out)       # approve built it
+        self.assertTrue(os.path.isfile(self.fx.path("work", "ch0001", "brief.md")))
 
     def test_a_long_bible_file_is_mapped_by_section_in_the_writer_dispatch(self):
         self.fx.write("work/ch0001/beats.md", "# Ch 1\nevent    x\n")
@@ -517,14 +519,16 @@ class RoomTest(unittest.TestCase):
         self.assertIn("@ continue planner-ch02\nTask: fold chapter 1. Fold file: "
                       "novels/long-ebb/work/ch0001/fold.md. Then check your beat sheet for "
                       "chapter 2 against what you folded.", out)
-        then = out.split("on PLANNER DONE fold, with the beat sheet approved, send the writer:")[1]
-        self.assertIn('@ spawn writer as "writer-ch02"', then)
+        # the fold may change the sheet: approve builds the brief from it, then prints the writer
+        self.assertIn("on PLANNER DONE fold, with the beat sheet approved: python3 tools/room.py "
+                      "approve novels/long-ebb 2 (it builds the writer's brief", out)
+        self.assertNotIn("@ spawn writer", out)
         self.assertIn('spawn planner as "planner-ch02"', read(os.path.join(self.root, log)))
         os.remove(self.fx.path("work", "ch0001", "fold.md"))
         self.fx.write("work/ch0001/fold.md", "none\n")
         code, out = self.run_room("fold", self.novel, "1")
         self.assertNotIn("@ continue planner", out)
-        self.assertIn("with the beat sheet approved, send the writer:", out)
+        self.assertIn("with the beat sheet approved: python3 tools/room.py approve", out)
 
     def test_fold_waits_for_a_planner_still_on_the_next_beats(self):
         self.fx.write("work/ch0001/notes-r0.md", "# Notes\nverdict ACCEPT | owed 1/1\n")

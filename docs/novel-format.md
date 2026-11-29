@@ -39,7 +39,7 @@ novels/<slug>/
   work/canon/             fan fiction: src/<wiki>/ (pages tools/canon_fetch.py cached, the
                           dossier's evidence) and inbox/ (pages or notes the user saved)
   work/chNNNN/            the loop's hand-off files for the chapter in progress — beat sheet,
-                          drafts per round, the writer's facts file per round, the continuity
+                          the writer's brief (tools/brief.py), drafts per round, the writer's facts file per round, the continuity
                           editor's file and lint report per round, the history report per
                           round from ch 3 (tools/history.py), editor notes, the ledger as
                           it stood before the clerk (ledger-before.md), the clerk's fold file. Written in the wire format (kb/shared/wire.md). Overwritten

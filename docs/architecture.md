@@ -207,6 +207,7 @@ name. `python3 tools/<name>.py --help` prints each one's usage.
 | path | what |
 |---|---|
 | `tools/room.py` | the loop's deterministic steps, one call each, printing the next dispatches (with the last continuity block's line range, and a section map of each long bible file) |
+| `tools/brief.py` | the writer's brief, built by `room.py approve`: the beat sheet and the part of the novel it names (speakers' rows and profiles, named and matched bible sections, the last continuity block, the previous chapter's final scene), each part tagged with its source |
 | `tools/scaffold.py` | a new novel from `novels/_template/`, and the check that init filled it |
 | `tools/status.py` | where a novel stands; the ledger's debt against the plan |
 | `tools/export_prose.py` | prose-only exports |
