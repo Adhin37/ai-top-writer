@@ -19,7 +19,8 @@ switched off.
       start no new chapter (kb/showrunner/loop.md, "Pause at a chapter boundary"); when the 5-hour
       or 7-day window reaches THRESHOLD, once per window, to hand off. The reading comes from
       statusline.py, which only the terminal CLI runs; without a fresh one (the VS Code
-      panel), from the usage-detection skill's live.py, the numbers /usage shows. Without
+      panel, the desktop app), from the usage-detection skill's live.py, the numbers /usage
+      shows, fetched or recorded from the desktop app's usage tool (live.py --record). Without
       either, no warning: a guessed number paused runs at 96% that were at 73%.
 """
 import glob

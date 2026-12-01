@@ -142,7 +142,9 @@ after that.
 ## Pause at a chapter boundary
 
 When `room.py` prints a `PAUSE` line, or a hook says the 5-hour window is past 80%, finish the step
-in hand and the chapter's fold, and start no new chapter. Then schedule the resume and stop:
+in hand and the chapter's fold, and start no new chapter. With no status line (the desktop app),
+the `usage-detection` skill says how to record the reading before each chapter, so the line can
+fire. Then schedule the resume and stop:
 
 - load `CronCreate` (`ToolSearch`, `select:CronCreate`) and create a one-shot (`recurring: false`)
   at a minute or two past the reset time printed, with the prompt *"The usage window has reset.

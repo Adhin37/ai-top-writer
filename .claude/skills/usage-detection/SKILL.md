@@ -13,11 +13,23 @@ The handoff hooks (`.claude/skills/handoff/scripts/session_hooks.py`) and `tools
 `PAUSE` read it on their own, in this order:
 
 1. the status line's reading (`usage.json`), where the terminal CLI runs one;
-2. this live reading, refetched at most every two minutes.
+2. this live reading, refetched at most every two minutes; or one the session recorded (below).
 
-Nothing else: with neither, no hook warns and `room.py` prints no PAUSE. Run `live.py` to see why
-one failed: no credentials file (macOS keeps the login in the Keychain), an
-expired login (any Claude Code request refreshes it), or no network.
+**In the Claude desktop app** there is no status line, and `live.py` usually has no login to read
+(the app keeps its own; `~/.claude/.credentials.json` goes stale with no `claude` CLI to refresh
+it). Read the plan limits with the app's tool `mcp__ccd_session_mgmt__get_usage` (load it with
+`ToolSearch`) and record them, so the hooks and `room.py` see them for ten minutes:
+
+```
+python3 .claude/skills/usage-detection/scripts/live.py --record 38 2026-12-02T00:50:00Z 22 2026-12-04T02:00:00Z
+```
+
+(the 5-hour window's percent and reset, then the weekly's). In a run, do it before each chapter's
+first step and before any long one. A failing `live.py` is not a reason to stop: record instead.
+
+With no reading at all, no hook warns and `room.py` prints no PAUSE: then check usage yourself
+before each chapter. Run `live.py` to see why it failed: no credentials file (macOS keeps the login
+in the Keychain), an expired login (a terminal `claude` request refreshes it), or no network.
 
 Act on the live number as on the status line's: 80% of the 5-hour window, finish the step and
 start no new chapter; 95% of either window, the handoff skill.

@@ -140,8 +140,8 @@ From the [write-up's fixes](experiments/2026-10-10-run-9.md#fixes-2026-10-11-aft
 - [ ] the judges' labelled-tell, clock and never-wrong-antagonist complaints, against run #9's, once
       a `/plan` has re-planned rows 13 and 15 with the new `stakes.md` and `cast-design.md` examples;
 - [ ] each judge's disclosure: whether `userEmail` reached it and whether it named the author;
-- [ ] the run started from the terminal CLI: a PAUSE line at the threshold, and whether the
-      `CronCreate` resume ran.
+- [ ] the run started outside the VS Code panel (run #12: the desktop app, on the live usage
+      reading): a PAUSE line at the threshold, and whether the `CronCreate` resume ran.
 
 ## Plan 09 (2026-10-11)
 

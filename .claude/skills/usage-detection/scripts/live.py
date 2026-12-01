@@ -12,9 +12,15 @@ The reading is saved to docs/sessions/usage-live.json in the status line's shape
 `"source": "live"`, and reused for MAX_AGE_S; a failure is remembered for RETRY_S, so a hook that
 runs after every tool call does not wait on the network each time.
 
+Where no login file is readable (the desktop app keeps its own), the session reads the plan limits
+from the app's usage tool and records them with --record; that reading has `"source": "app"` and
+stands for APP_AGE_S, as the status line's does, so room.py's PAUSE and the hooks see it.
+
 Usage:
   live.py            the two windows, from a fresh fetch
   live.py --json     the saved reading, as JSON
+  live.py --record PCT RESETS [PCT RESETS]
+                     record the 5-hour (then 7-day) window read elsewhere; RESETS is ISO 8601
 """
 import argparse
 import datetime as dt
@@ -31,6 +37,7 @@ BETA = "oauth-2025-04-20"
 TIMEOUT_S = 4
 MAX_AGE_S = 120
 RETRY_S = 300
+APP_AGE_S = 600         # a recorded app reading stands this long (room.py's and the hooks' FRESH_S)
 WINDOWS = (("five_hour", "5-hour"), ("seven_day", "7-day"))
 
 
@@ -107,6 +114,8 @@ def reading(root=ROOT, now=None, max_age=MAX_AGE_S, creds=None, opener=urllib.re
     path = os.path.join(root, SAVED)
     last = _load(path) or {}
     checked = last.get("checked") if isinstance(last.get("checked"), (int, float)) else 0
+    if last.get("source") == "app" and "rate_limits" in last and 0 <= now - checked <= APP_AGE_S:
+        return last
     if "rate_limits" in last and 0 <= now - checked <= max_age:
         return last
     if last.get("error") and 0 <= now - checked <= RETRY_S:
@@ -126,10 +135,32 @@ def reading(root=ROOT, now=None, max_age=MAX_AGE_S, creds=None, opener=urllib.re
     return found
 
 
+def record(values, root=ROOT, now=None):
+    """Save a reading taken elsewhere: [pct, resets] for the 5-hour window, then the 7-day."""
+    now = now or time.time()
+    if len(values) not in (2, 4):
+        raise ValueError("give PCT RESETS for the 5-hour window, optionally the 7-day's after it")
+    limits = {}
+    for (key, _label), (pct, resets) in zip(WINDOWS, zip(values[::2], values[1::2])):
+        limits[key] = {"used_percentage": float(pct), "resets_at": _epoch(resets)}
+    found = {"updated": now, "checked": now, "source": "app", "rate_limits": limits}
+    _save(os.path.join(root, SAVED), found)
+    return found
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--json", action="store_true", help="print the reading as JSON")
+    ap.add_argument("--record", nargs="+", metavar="VALUE",
+                    help="PCT RESETS [PCT RESETS]: the 5-hour and 7-day windows read elsewhere")
     args = ap.parse_args(argv)
+    if args.record:
+        try:
+            found = record(args.record)
+        except ValueError as exc:
+            ap.error(str(exc))
+        print("recorded: 5-hour %s%%" % found["rate_limits"]["five_hour"]["used_percentage"])
+        return 0
     found = reading(max_age=0) if not args.json else reading()
     if not found:
         saved = _load(os.path.join(ROOT, SAVED)) or {}

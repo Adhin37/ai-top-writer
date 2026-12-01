@@ -89,6 +89,25 @@ class LiveTest(unittest.TestCase):
     def test_an_answer_without_windows_is_no_reading(self):
         self.assertIsNone(self.read(Opener(answer={"five_hour": None})))
 
+    def test_an_app_reading_stands_without_a_login_then_expires(self):
+        os.remove(self.creds)
+        now = time.time()
+        live.record(["83", "2026-12-02T00:50:00Z", "21", "2026-12-04T02:00:00Z"], self.root, now)
+        opener = Opener()
+        found = self.read(opener, now + 300)
+        self.assertEqual(found["source"], "app")
+        self.assertEqual(found["rate_limits"]["five_hour"]["used_percentage"], 83.0)
+        self.assertEqual(found["rate_limits"]["seven_day"]["resets_at"],
+                         live._epoch("2026-12-04T02:00:00Z"))
+        self.assertEqual(opener.requests, [])
+        self.assertIsNone(self.read(opener, now + live.APP_AGE_S + 1))
+
+    def test_record_takes_one_or_both_windows(self):
+        found = live.record(["40", "2026-12-02T00:50:00Z"], self.root)
+        self.assertEqual(list(found["rate_limits"]), ["five_hour"])
+        with self.assertRaises(ValueError):
+            live.record(["40"], self.root)
+
 
 if __name__ == "__main__":
     unittest.main()

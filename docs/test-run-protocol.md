@@ -61,10 +61,13 @@ Two exceptions, both logged:
   It is never extended to make a number look better.
 - **A fresh session.** Agents register at session start, so make every toolkit change first, then
   open a new session in this repository. Nothing on disk shows which version of an agent a session
-  loaded.
-- **From the terminal CLI, not the VS Code panel.** Only the CLI runs the status line, which is how
-  the session learns the 5-hour window's use and pauses at a chapter boundary (`loop.md`); and the
-  IDE's markdownlint injects its warnings into agents' contexts (run #7: ~151k characters into the
+  loaded. In the desktop app, the session that made the changes can start it itself
+  (`start_session`, sharing this checkout: `novels/` is gitignored, so a worktree has no novel) and
+  watch its reports; nobody needs to open a terminal.
+- **From the desktop app's Code tab or the terminal CLI, not the VS Code panel.** The session
+  learns the 5-hour window's use from the CLI's status line or, in the desktop app, from the app's
+  usage tool, recorded before each chapter (`usage-detection`), and pauses at a chapter boundary
+  (`loop.md`). A failing `live.py` stops nothing. And the IDE's markdownlint injects its warnings into agents' contexts (run #7: ~151k characters into the
   planner). `.markdownlintignore` keeps it off `novels/`, `reading/` and `bench/` in the IDE too.
 - **Probe the agents before chapter 1.** Spawn each loop role on a throwaway question: what its
   context holds besides the question (project instructions, a memory index, the harness's git
@@ -75,6 +78,7 @@ Two exceptions, both logged:
 - **Pre-flight:**
   ```
   git rev-parse --short HEAD                  # the commit
+  git status --short                          # empty: commit toolkit edits first (CLAUDE.md allows it)
   date -u +%FT%TZ                             # the UTC start: trace.py --since
   python3 -m unittest discover tests          # must pass
   python3 tools/kb_check.py                   # must be clean
@@ -172,7 +176,8 @@ The fixes come after the run is written up, never during it (§2).
 What the run must also report on, beyond this list: [next-run-checklist.md](next-run-checklist.md).
 
 ```
-before   [ ] fresh session, from the terminal CLI; no agent file edited since it started
+before   [ ] fresh session, desktop Code tab or terminal CLI; no agent file edited since it started
+         [ ] a usage reading: status line, `live.py`, or the app's recorded (`live.py --record`)
          [ ] no rehearsal chapter; stop declared (five unless the user says otherwise)
          [ ] tests and kb_check pass; commit, session id, UTC start recorded
          [ ] full model ids in every agent's frontmatter
