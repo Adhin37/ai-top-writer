@@ -98,6 +98,15 @@ and its notes replace the running ones, which catches drift. `tools/reading.py` 
 **Why the line editor runs once, after ACCEPT:** polishing a draft that is about to be rewritten is
 wasted work, and a committee that polishes every round sands the voice off.
 
+**Sessions, in the desktop app** ([kb/showrunner/sessions.md](../kb/showrunner/sessions.md)): for
+more than one chapter, the session the user talks to orchestrates and each chapter runs in a fresh
+session of its own, started with the app's `start_session` and paced on its `get_usage`. Every
+response re-reads the session's whole context, so a session that carries five chapters' hand-backs
+pays for them on every turn: run #12's showrunner held 193k after one chapter and cost more than the
+writer. A chapter session also writes the next chapter's beats while its planner is warm, so the
+boundary loses no warm agent. The roles stay subagents, never sessions: a session loads
+`CLAUDE.md`, the memory and the tools, which no role may carry (see *Isolation*).
+
 ## A new novel
 
 `/new` turns a seed into a novel the loop can write from. `tools/scaffold.py` copies

@@ -15,9 +15,10 @@ Two things only you can add: the **note**, and **closing** the handoff once its 
 ## Near the limit
 
 A hook warns once per window when the 5-hour or 7-day limit reaches 95% (and the 5-hour one at 80%:
-finish the step, start no new chapter). Its reading is the status line's where one runs (terminal);
-elsewhere it is the live one, the numbers `/usage` shows, from the `usage-detection` skill, which
-in the desktop app the session records from the app's usage tool. Without any there is no warning,
+finish the step, start no new chapter). In the desktop
+app its reading is the one the session records from the app's usage tool (`usage-detection`); in
+the terminal, the status line's. A chapter session started by an orchestrator
+(`kb/showrunner/sessions.md`) acts only on the 95% warning: pacing is the orchestrator's. Without any there is no warning,
 never a guess. `python3
 .claude/skills/usage-detection/scripts/live.py` prints it whenever you want to check before a long
 step.

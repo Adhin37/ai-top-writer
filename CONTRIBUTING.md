@@ -10,7 +10,7 @@ definitions, and Python tools that run the loop. It ships no novels. What the ro
 
 | what | version | why |
 |---|---|---|
-| [Claude Code](https://docs.claude.com/en/docs/claude-code) | recent (agent `effort` frontmatter, `StopFailure` hooks) | runs the room; the terminal CLI is preferred over an IDE panel, which injects its diagnostics into agents' contexts |
+| [Claude Code](https://docs.claude.com/en/docs/claude-code) | recent (agent `effort` frontmatter, `StopFailure` hooks) | runs the room; the Claude desktop app's Code tab is preferred (it runs several chapters as sessions it starts and paces), the terminal CLI also works; not an IDE panel, which injects its diagnostics into agents' contexts |
 | a Claude plan with Opus and Sonnet | — | planner, writer, story editor and judge run on Opus; the rest on Sonnet; the judge panel's second judge runs on Fable |
 | Python | 3.8+, as `python3` on `PATH` | the tools, the hooks and the status line call `python3` |
 | git | any | |
@@ -27,7 +27,7 @@ Optional: a checkout of [skilled-writer](https://github.com/Adhin37/skilled-writ
 git clone git@github.com:Adhin37/ai-top-writer.git
 cd ai-top-writer
 python3 -m unittest discover tests     # all green before you start
-claude                                 # open Claude Code here, in the repo root
+claude                                 # or open this folder in the desktop app's Code tab
 ```
 
 Accept the folder-trust prompt: the project's hooks in [.claude/settings.json](.claude/settings.json)

@@ -29,6 +29,18 @@ flowchart LR
     R <-->|"the beta reader<br/>sees only this"| RD
 ```
 
+For several chapters in the desktop app, the session you talk to orchestrates: each chapter gets a
+fresh session, so no session carries five chapters' hand-backs on every turn.
+
+```mermaid
+flowchart LR
+    U(["you"]) -->|"/write 5"| O["orchestrator<br/>(your session)"]
+    O -->|"get_usage: room left<br/>for a chapter?"| O
+    O -->|"start_session, fresh"| C1["chapter session N<br/>loop.md: chapter N,<br/>then N+1's beats"]
+    C1 -->|"CHAPTER N DONE"| O
+    O -->|"next, or a resume<br/>after the reset"| C2["chapter session N+1"]
+```
+
 A ninth role, the **judge**, is not in the loop. It reads blind copies in `bench/` for benchmarks,
 with a different questionnaire from the beta reader's, so the room cannot tune itself to its judge.
 
@@ -42,13 +54,13 @@ retirement. What is built, and whether a run has shown it working: the *Features
 
 ## Using it
 
-Install and setup: [CONTRIBUTING.md](CONTRIBUTING.md#setup). Then open Claude Code **in this
-directory** (agents register when a session starts) and type one of four commands:
+Install and setup: [CONTRIBUTING.md](CONTRIBUTING.md#setup). Then open this directory in the Claude
+desktop app's Code tab (or run `claude` in it) (agents register when a session starts) and type one of four commands:
 
 | command | what it does |
 |---|---|
 | `/new [the story in a few sentences]` | the planner interviews you in seven rounds, each question with an answer it recommends, and writes the bible, cast, premise, reader ledger and arc plan |
-| `/write [n]` | the next chapter (or the next `n`) through the room |
+| `/write [n]` | the next chapter (or the next `n`) through the room; in the desktop app, `n` > 1 runs one fresh session a chapter, which this session starts and paces on your usage window |
 | `/plan [a direction]` | more chapter rows and ledger rows, and what the ledger owes squared with what the plan delivers |
 | `/status` | where the novel stands: chapters, what the page still owes, the reader's last click-next |
 

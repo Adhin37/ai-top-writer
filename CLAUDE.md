@@ -29,7 +29,8 @@ The main session runs the room. It does not write the book.
 - **During a test or benchmark run**, `touch .test-run` first: `tools/guard.py` then refuses your
   writes under `novels/`. Delete it when the run is written up.
 
-Before writing a chapter (`/write`), read [kb/showrunner/loop.md](kb/showrunner/loop.md). Before
+Before writing a chapter (`/write`), read [kb/showrunner/loop.md](kb/showrunner/loop.md); for
+several chapters in the desktop app, [kb/showrunner/sessions.md](kb/showrunner/sessions.md) first. Before
 starting a novel (`/new`), read [kb/showrunner/init.md](kb/showrunner/init.md).
 
 ## The room

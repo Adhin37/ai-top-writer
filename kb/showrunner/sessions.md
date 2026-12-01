@@ -1,0 +1,68 @@
+---
+type: protocol
+title: Sessions — one chapter a session, in the desktop app
+description: How the showrunner runs several chapters from the Claude desktop app - it orchestrates, and each chapter runs in a fresh session of its own.
+roles: [showrunner]
+---
+# Sessions
+
+## Contents
+
+- When this applies
+- The orchestrator
+- The chapter session's brief
+- In a chapter session
+
+## When this applies
+
+`/write n` with n > 1, or a test run, in the Claude desktop app's Code tab (you have
+`mcp__ccd_session__start_session`). You are then the **orchestrator**: you write no chapter
+yourself. Each chapter runs in a fresh **chapter session** that reads [loop.md](loop.md). Elsewhere
+(terminal CLI), run the chapters in this session, as `/write` says.
+
+A role is never a session: the room's roles stay subagents, which load only their own knowledge
+base. A session loads `CLAUDE.md`, the memory and the tools, which no role may carry.
+
+## The orchestrator
+
+Before each chapter:
+
+1. `python3 tools/room.py where novels/{slug}`: the chapter and step to start from.
+2. `mcp__ccd_session_mgmt__get_usage`, then record it
+   (`usage-detection`). Start the chapter only if what is left of the 5-hour window exceeds the
+   last chapter's cost (its reading before and after); the first chapter, if at least half is left.
+   Otherwise load `CronCreate` and make a one-shot (`recurring: false`) a minute or two past the
+   reset, local time, with the prompt *"The usage window has reset. Continue orchestrating /write
+   for {slug} from kb/showrunner/sessions.md: chapter N, M left."*, tell the user when, and stop.
+3. Start the chapter session: `start_session` with `initiation: user_asked`, `context: fresh`,
+   `use_worktree: false` (`novels/` is gitignored: a worktree has no novel), `effort: medium`, a
+   `name` like `{slug}-chNN`, and the brief below as `prompt`.
+
+Then wait: the app continues you when it ends its turn. Its closing line is a report, not proof:
+check `room.py where` before the next chapter. If the session stopped mid-chapter (a limit, an
+error), send it *"continue"* rather than start another; it holds the warm agents.
+
+Keep your own context small: the closing line, the usage reading, and whatever the run's log needs.
+Don't read its transcript or the chapter's files unless its line does not parse.
+
+## The chapter session's brief
+
+```
+Chapter session for /write: chapter {N} of {slug}, from the step
+`python3 tools/room.py where novels/{slug}` prints. Read kb/showrunner/loop.md and
+kb/showrunner/sessions.md (§ In a chapter session). {Run {k}: `.test-run` is armed, log every finding
+and hand-back into {log} as loop.md and its earlier chapters do. Read neither the test-run protocol
+nor the checklist.} Run chapter {N} to its fold; then, {if chapter {N+1} is to be written: its beats
+and approval with the warm planner, and stop before its writer | stop}. End on one line:
+CHAPTER {N} DONE | rounds {r} | click-next {c} | continuity r0 {f} | next: {what room.py where prints}
+```
+
+Leave out the braced run sentence outside a test run. Add the fold's `gap` lines from the last
+chapter, verbatim, when they ask for [plan.md](plan.md) first.
+
+## In a chapter session
+
+You run one chapter of [loop.md](loop.md), and the next chapter's beats when your brief says so,
+then stop on the brief's closing line. The orchestrator paces: read no usage, skip loop.md's
+*Pause at a chapter boundary* and schedule nothing. If a hook says the window is past 95%, use the
+`handoff` skill as usual.

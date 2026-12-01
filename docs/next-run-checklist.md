@@ -5,6 +5,17 @@ place. The run itself follows [test-run-protocol.md](test-run-protocol.md); this
 reports on, beside the usual verdicts. Tick each item in the run's write-up, with the figure, and
 move the result into the roadmap's *Features* table.
 
+## Sessions in the desktop app (run #12, from ch 21)
+
+- [ ] each chapter session's context at its end (`get_usage` with its id) and its showrunner cost
+      (`trace.py <its session> --agents`), against run #12's single session: 193k after ch 20,
+      showrunner $3.72, context mean 145k;
+- [ ] the warm planner across the boundary: the chapter session wrote N+1's beats, and the next
+      session started at N+1's draft (`room.py where`);
+- [ ] the orchestrator's pacing: each chapter started only with the last chapter's cost left in the
+      5-hour window, and the `CronCreate` resume after a reset ran;
+- [ ] the orchestrator's own context: closing lines and readings only.
+
 ## The showrunner (06, 06b)
 
 From the [optimisation write-up](experiments/2026-10-04-optimisation.md#to-measure-in-the-next-full-run):

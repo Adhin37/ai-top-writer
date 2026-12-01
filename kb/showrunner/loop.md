@@ -141,6 +141,8 @@ after that.
 
 ## Pause at a chapter boundary
 
+In a chapter session ([sessions.md](sessions.md)) skip this section: the orchestrator paces.
+
 When `room.py` prints a `PAUSE` line, or a hook says the 5-hour window is past 80%, finish the step
 in hand and the chapter's fold, and start no new chapter. With no status line (the desktop app),
 the `usage-detection` skill says how to record the reading before each chapter, so the line can
