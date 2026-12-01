@@ -195,9 +195,12 @@ class RoomTest(unittest.TestCase):
         self.assertIn('@ spawn continuity-editor as "continuity-ch02"\nNovel: '
                       'novels/long-ebb. Chapter 2, round 0. Draft: '
                       'novels/long-ebb/work/ch0002/draft-r0.md. Lint: '
-                      'novels/long-ebb/work/ch0002/lint-r0.txt. Write '
+                      'novels/long-ebb/work/ch0002/lint-r0.txt. Pre-check: '
+                      'novels/long-ebb/work/ch0002/precheck-r0.txt. Write '
                       'novels/long-ebb/work/ch0002/continuity-r0.md.', out)
         self.assertTrue(os.path.isfile(self.fx.path("work", "ch0002", "lint-r0.txt")))
+        self.assertTrue(os.path.isfile(self.fx.path("work", "ch0002", "precheck-r0.txt")))
+        self.assertIn("precheck novels/long-ebb/work/ch0002/precheck-r0.txt", out)
         self.assertNotIn("history", out)            # before chapter 3
         self.assertIn("room.py judge novels/long-ebb 2 0 <beta-reader agent id>", out)
 
@@ -435,7 +438,8 @@ class RoomTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("@ continue continuity-ch02\nChapter 2, round 1. Draft: "
                       "novels/long-ebb/work/ch0002/draft-r1.md. Lint: "
-                      "novels/long-ebb/work/ch0002/lint-r1.txt. Write "
+                      "novels/long-ebb/work/ch0002/lint-r1.txt. Pre-check: "
+                      "novels/long-ebb/work/ch0002/precheck-r1.txt. Write "
                       "novels/long-ebb/work/ch0002/continuity-r1.md. Your last file: "
                       "novels/long-ebb/work/ch0002/continuity-r0.md.", out)
         self.assertIn('@ spawn beta-reader as "beta-reader ch02 r1"', out)    # the reader stays cold

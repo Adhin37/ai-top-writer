@@ -70,8 +70,8 @@ MATCH_WORDS = 5     # a run of this many words in common makes two quotes the sa
 
 # what each role writes in round K; the copy must not hold it
 OUTPUTS = {
-    "continuity-editor": ("continuity-r{k}.md", "lint-r{k}.txt", "history-r{k}.txt",
-                          "notes-r{k}.md"),
+    "continuity-editor": ("continuity-r{k}.md", "lint-r{k}.txt", "precheck-r{k}.txt",
+                          "history-r{k}.txt", "notes-r{k}.md"),
     "story-editor": ("notes-r{k}.md",),
     "line-editor": (),
     "clerk": ("fold.md",),
@@ -251,10 +251,12 @@ def freeze(novel, n, k, exp, arm, role, root=ROOT):
         os.makedirs(shelf, exist_ok=True)
         shutil.copy(memory, os.path.join(shelf, "notes.md"))
     if role == "continuity-editor":
-        # code's report, built again from the copy
+        # code's reports, built again from the copy: the pre-check reads the cut state
         draft = c.wfile("draft-r%d.md" % k)
-        room.run_tool([os.path.join(room.TOOLS, "lint.py"), draft, "--novel", c.novel, "--out",
-                       c.wfile("lint-r%d.txt" % k)], root)
+        for tool, out, args in (("lint.py", "lint-r%d.txt", [draft, "--novel", c.novel]),
+                                ("precheck.py", "precheck-r%d.txt", [c.novel, str(n), draft])):
+            room.run_tool([os.path.join(room.TOOLS, tool)] + args + ["--out", c.wfile(out % k)],
+                          root)
     if role in ("story-editor", "clerk"):
         old = src.abs(src.round_dir(k))
         if os.path.isdir(old):

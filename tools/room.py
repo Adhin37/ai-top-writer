@@ -206,9 +206,9 @@ def readers(c, k):
 
 
 def continuity(c, k, warm=None):
-    text = "Chapter %d, round %d. Draft: %s. Lint: %s. Write %s." % (
+    text = "Chapter %d, round %d. Draft: %s. Lint: %s. Pre-check: %s. Write %s." % (
         c.n, k, c.wfile("draft-r%d.md" % k), c.wfile("lint-r%d.txt" % k),
-        c.wfile("continuity-r%d.md" % k))
+        c.wfile("precheck-r%d.txt" % k), c.wfile("continuity-r%d.md" % k))
     if k > 0 and (WARM_CONTINUITY if warm is None else warm):
         return dispatch("continue", "continuity-ch%02d" % c.n, text + " Your last file: %s."
                         % c.wfile("continuity-r%d.md" % (k - 1)))
@@ -613,6 +613,11 @@ def step_round(c, k, force=False):
                            lint], c.root)
     lines.append(("lint %s" % lint) if os.path.isfile(c.abs(lint))
                  else "warn lint: %s" % text.strip()[-300:])
+    pre = c.wfile("precheck-r%d.txt" % k)
+    code, text = run_tool([os.path.join(TOOLS, "precheck.py"), c.novel, str(c.n), draft, "--out",
+                           pre], c.root)
+    lines.append(("precheck %s" % pre) if code == 0 and os.path.isfile(c.abs(pre))
+                 else "warn precheck: %s" % text.strip()[-300:])
     if c.n >= HISTORY_FROM:
         hist = c.wfile("history-r%d.txt" % k)
         code, text = run_tool([os.path.join(TOOLS, "history.py"), c.novel, "--draft", draft,

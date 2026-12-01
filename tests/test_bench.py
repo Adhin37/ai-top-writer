@@ -117,8 +117,9 @@ class BenchTest(unittest.TestCase):
                       'novels/long-ebb--eff-med. Chapter 2, round 0. Draft: '
                       'novels/long-ebb--eff-med/work/ch0002/draft-r0.md.', out)
         work = sorted(os.listdir(os.path.join(copy, "work", "ch0002")))
-        # the run's lint is gone, built again from the cut copy
-        self.assertEqual(work, ["beats.md", "draft-r0.md", "facts-r0.md", "lint-r0.txt"])
+        # the run's lint and pre-check are gone, built again from the cut copy
+        self.assertEqual(work, ["beats.md", "draft-r0.md", "facts-r0.md", "lint-r0.txt",
+                                "precheck-r0.txt"])
         self.assertEqual([n for n in os.listdir(os.path.join(copy, "chapters"))],
                          ["0001-chapter-1.md"])
         self.assertNotIn("=C0002=", read(os.path.join(copy, "state", "continuity.md")))
