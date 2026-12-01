@@ -222,12 +222,14 @@ composer, webnovel-writer's context brief), built by code in `tools/brief.py`. B
 the writer paid $7.19 to write its context against $4.67 of output, ~132k re-written at each
 lapse (F7), and $2.90 of a steady chapter's $9.76 (ch 17–18); its round-0 reads of the novel, sized at today's files, 35–66k
 tokens without `world.md` and `canon.md`, 50–86k with them, in 15–26 opens. Offline, today's
-briefs for the same chapters are 30–44k tokens in one open:
+briefs for the same chapters are 30–44k tokens in one open; 18–34k since 2026-12-01, when a
+profile's older history and the walk-ons the sheet does not name went to line ranges and names:
 
 - [ ] `room.py approve` printed a `brief` line every chapter, and a sheet started at ACCEPT was
       approved again after its fold (the brief built from the folded sheet);
 - [ ] the writer opened the brief and no earlier chapter (`*.reads.tsv`); what else of the novel it
-      opened, and by Grep or by section;
+      opened, and by Grep or by section; how often it Read a profile's `[lines …: older history]`
+      range (often: keep more entries, `HISTORY_KEEP`);
 - [ ] the writer's cache writes a spawn and per lapse, against run #11's ~132k;
 - [ ] continuity findings at round 0 against run #11's (ch 15: 5, ch 16: 6, ch 19: 5): a writer starved of a
       fact shows here first. Any finding on a fact the brief left out names a part to add;
@@ -242,6 +244,10 @@ the round it sits in ~7–8 min, long enough for the writer's cache to lapse (F7
 ember-terraces ch 2–19 round 0: ~8.7k characters a report; 42 of the 104 findings the editors made
 sit on a line it lists, against ~7% of the draft's lines listed (number 7/10, time 11/22, state
 9/24, bible 4/19); 7 `warn` lines in 18 chapters (6 absent, 1 name), none false by its own rule.
+Re-run 2026-12-01 on both novels' 24 chapters: 12 false warns (`name` on a plural or possessive of
+a known name, `dead` read before the chapter of the death) and noise (`one breath` as a figure,
+`inside pocket` as an object, a `has` item after the first per holder never indexed) fixed;
+45 of 101 findings now on a listed line, 522 lines listed against 531.
 
 - [ ] `room.py round` printed a `precheck` line every round, and the dispatch named the file;
 - [ ] the continuity editor opened it (`*.reads.tsv`), and how many Greps of `bible/` it ran a
