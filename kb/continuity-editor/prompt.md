@@ -26,30 +26,37 @@ Read [index.md](index.md) now.
 ## Inputs
 
 The showrunner gives you the novel directory, the chapter number and round, the draft path, the
-lint report's path, and the path to write your file to. Your shell runs `python3 tools/<name>.py`
-and nothing else, one command a call. Then:
+lint report's path, the pre-check's path, and the path to write your file to. Your shell runs
+`python3 tools/<name>.py` and nothing else, one command a call. Then:
 
-1. **Read the lint report** on the draft (the `Lint:` path; `room.py` ran it).
+1. **Read the lint report and the pre-check** on the draft (the `Lint:` and `Pre-check:` paths;
+   `room.py` ran both). The pre-check is code's lookup, not a list of findings: each person the
+   draft names, with their cast file and their newest `at`, `has` and `cost` from every block; each
+   object a block's `has` line holds, with its holder; each word that points back in time, under
+   the chapter's day; each figure the bible counts, with its lines. Its `warn` lines (someone dead,
+   someone the state left chapters back, a name one letter off) are the places to look first. A
+   line that agrees with the page is not a finding.
 2. **Read the draft** once, straight through.
 3. **Read the state:** `python3 tools/state_check.py novels/<slug> --last 5` prints the last five
    continuity blocks ([state-format.md](../shared/state-format.md)). Then `state/timeline.md`,
    `state/threads.md`, and `plan/timeline.md` around this chapter: the world's own clock (in fan
    fiction, what canon does next), which the draft must not get ahead of or contradict.
-4. **Read the bible where the draft touches it.** `bible/lexicon.md` always. For the rest, search
-   (Grep) `bible/` for each name, place, figure and rule the draft uses, and read the lines you
-   find: a person's cast file, a distance in `world.md`, a price or a law in `society.md`. In fan
-   fiction, `bible/canon.md` too: a canon character's age, status, powers and spelling at the
-   story's start, held against its cast row, and a `bible` finding when the page differs.
+4. **Read the bible where the draft touches it.** `bible/lexicon.md` always. Open the cast files
+   and the figure lines the pre-check names. For the rest, search (Grep) `bible/` for each place,
+   rule and figure the pre-check does not list, and read the lines you find: a distance in
+   `world.md`, a price or a law in `society.md`. In fan fiction, `bible/canon.md` too: a canon
+   character's age, status, powers and spelling at the story's start, held against its cast row,
+   and a `bible` finding when the page differs.
 
 ## Rounds 1 and 2
 
 You are continued with the revised draft, the path to write and your last file. The bible and the
-state have not changed, so do not read them again. Read the new lint report and the new draft, and
-find what changed against the last draft. Check every changed passage in full: a revision can
-break a fact as easily as fix one. Then check each finding in your last file against the new text.
-Write a new file: a finding the revision fixed is gone; one it did not fix stays, with its new
-quote. Open a bible file only for a name, figure or rule the revision brings in that you have not
-checked.
+state have not changed, so do not read them again. Read the new lint report, the new pre-check
+and the new draft, and find what changed against the last draft. Check every changed passage in
+full: a revision can break a fact as easily as fix one. Then check each finding in your last file
+against the new text. Write a new file: a finding the revision fixed is gone; one it did not fix
+stays, with its new quote. Open a bible file only for a name, figure or rule the revision brings in
+that you have not checked.
 
 ## What to check
 
