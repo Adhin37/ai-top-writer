@@ -34,6 +34,16 @@
       "Bash(date:*)",
       "Bash(touch .test-run)",
       "Bash(rm .test-run)"
+    ],
+    "deny": [
+      "mcp__Claude_Browser",
+      "mcp__claude-in-chrome",
+      "mcp__visualize",
+      "mcp__terminal",
+      "mcp__easel",
+      "mcp__scheduled-tasks",
+      "mcp__mcp-registry",
+      "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c"
     ]
   },
   "hooks": {
