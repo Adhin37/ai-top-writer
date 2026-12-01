@@ -61,9 +61,39 @@ Two exceptions, both logged:
   It is never extended to make a number look better.
 - **A fresh session.** Agents register at session start, so make every toolkit change first, then
   open a new session in this repository. Nothing on disk shows which version of an agent a session
-  loaded. In the desktop app, the session that made the changes can start it itself
-  (`start_session`, sharing this checkout: `novels/` is gitignored, so a worktree has no novel) and
-  watch its reports; nobody needs to open a terminal.
+  loaded. In the desktop app, the session that made the changes starts it itself and runs it as
+  below; nobody needs to open a terminal.
+- **In the desktop app, one session a chapter; the preparing session orchestrates.** Run #12's
+  single session reached 193k of context after one chapter (pre-flight, protocol, checklist,
+  probes and 40 hand-backs), and every response re-read it: the showrunner was its dearest role
+  ($3.72, against the writer's $2.08). So:
+  - the **orchestrator** (the session that prepared the run) does the pre-flight, the configuration
+    table and `touch .test-run`, then starts one **chapter session** per chapter with
+    `start_session` (`context: fresh`, `use_worktree: false`: `novels/` is gitignored, so a
+    worktree has no novel; model `claude-opus-5-5`, effort `medium`). It reads `get_usage` before
+    each start and starts the next chapter only if what is left of the 5-hour window exceeds the
+    last chapter's cost; otherwise a one-shot `CronCreate` in its own session just after the reset.
+    It keeps its own context small: the chapter session's closing note, `get_usage`, and one
+    `trace.py --agents` line set a chapter, nothing else;
+  - a **chapter session** gets the brief below and reads only `kb/showrunner/loop.md`, not this
+    protocol or the checklist. It runs chapter N to its fold and, when N+1 is in the run, N+1's
+    beats and approval while the planner is warm, then stops. The next session starts at N+1's
+    draft (`room.py where`). It reads no usage and schedules no resume: pacing is the
+    orchestrator's;
+  - the first chapter session also probes each loop role (below).
+
+  The brief, filled in:
+
+  ```
+  Chapter session of run #<k> (<plan>): chapter <N> of <slug>, from the step
+  `python3 tools/room.py where novels/<slug>` prints. Read kb/showrunner/loop.md (not the
+  test-run protocol or the checklist: what binds you is here). `.test-run` is armed: you write
+  nothing under novels/. Log every finding and hand-back into <log> as loop.md and the log's
+  earlier chapters do (`room.py … --log <log> --agent <id>`). Run chapter <N> to its fold; then,
+  if chapter <N+1> is in the run, its beats and approval with the warm planner, and stop before
+  its writer. Read no usage and schedule nothing: the orchestrator paces. End on one line:
+  CHAPTER <N> DONE | rounds <r> | click-next <c> | continuity r0 <f> | next step <room.py where>
+  ```
 - **From the desktop app's Code tab or the terminal CLI, not the VS Code panel.** The session
   learns the 5-hour window's use from the CLI's status line or, in the desktop app, from the app's
   usage tool, recorded before each chapter (`usage-detection`), and pauses at a chapter boundary
