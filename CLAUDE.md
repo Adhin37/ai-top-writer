@@ -92,7 +92,9 @@ Before changing what a role reads or writes, read [docs/architecture.md](docs/ar
   spawn; editing `.claude/agents/*.md` may need a new session.
 - **Python:** standard library by default; a dependency is fine when it earns its place — record
   it in `requirements.txt`.
-- **Commit only when the user asks.**
+- **Commit only when the user asks**, with one standing exception: a test run, and the session
+  that prepares it, commit their own toolkit changes (code, `kb/`, `docs/`, tests), the changes
+  before the run so it starts on a clean tree and the write-up after it. Never push.
 
 # Compact instructions
 
