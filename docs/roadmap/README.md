@@ -3,9 +3,11 @@
 The rebuild of [skilled-writer](https://github.com/Adhin37/skilled-writer) as a writers' room. Each plan below is one
 working session. They are ordered by what has to be true before the next one is worth doing.
 
-**To run a plan:** open a Claude Code session **in this repository**. Agents register when a
-session starts, so a session opened anywhere else cannot spawn them. Then say *"execute
-docs/roadmap/NN"*. When the session ends, fill in the plan's *Session log*, update the status
+**To run a plan:** start a Claude Code session **in this repository**. Agents register when a
+session starts, so a session opened anywhere else cannot spawn them. In the desktop app, the session
+that prepared the plan starts it itself: `start_session` (fresh, sharing this checkout, since
+`novels/` is gitignored), with the brief *"execute docs/roadmap/NN"*. It then watches that session's
+reports, and nobody needs a terminal. Elsewhere, the user opens the session and says the same. When the session ends, fill in the plan's *Session log*, update the status
 column below, and fix any later plan the session proved wrong. Plans are proposals, not contracts.
 
 A session stopped by the usage limit is picked up by the next one on its own: hooks keep its handoff
