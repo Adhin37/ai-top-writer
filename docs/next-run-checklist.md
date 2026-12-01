@@ -233,6 +233,26 @@ briefs for the same chapters are 30–44k tokens in one open:
       fact shows here first. Any finding on a fact the brief left out names a part to add;
 - [ ] the round-0 draft's time against run #11's.
 
+## The continuity pre-check (2026-12-01)
+
+From the [outside-harness study](experiments/2026-11-29-outside-harnesses.md), lever 3 (NovelOS's
+continuity checks in code), built as `tools/precheck.py`: a lookup the continuity editor starts
+from, not findings. Baseline, run #11: the continuity editor $0.88 a steady chapter (ch 17–18), and
+the round it sits in ~7–8 min, long enough for the writer's cache to lapse (F7). Offline on
+ember-terraces ch 2–19 round 0: ~8.7k characters a report; 42 of the 104 findings the editors made
+sit on a line it lists, against ~7% of the draft's lines listed (number 7/10, time 11/22, state
+9/24, bible 4/19); 7 `warn` lines in 18 chapters (6 absent, 1 name), none false by its own rule.
+
+- [ ] `room.py round` printed a `precheck` line every round, and the dispatch named the file;
+- [ ] the continuity editor opened it (`*.reads.tsv`), and how many Greps of `bible/` it ran a
+      round against run #11's;
+- [ ] its time and cost a spawn against run #11's ($0.88 a chapter), and the round's length;
+- [ ] findings at round 0 against run #11's (ch 15: 5, ch 16: 6, ch 19: 5): fewer is a loss
+      unless the story editor or the judges find nothing it missed; a finding on a line the
+      pre-check listed counts toward the check;
+- [ ] any `warn` that was wrong (someone `absent` the page explains, a `dead` from a figure of
+      speech): a false warn costs the editor a look, so note it for the tool.
+
 ## The bench
 
 - [x] the blind panel on two models (`bench.py panel`, `judge--fable`): scores per model, with the

@@ -61,6 +61,8 @@ after N rounds. A loop cap and a cheaper continuity editor were already tested h
    somewhere else. `state_check.py` and `lint.py` already hold part of this. The editor gets the
    list and judges it, rather than finding it all. It is the slowest step of a round (~3 min), and
    the round's length is what makes the writer's cache lapse.
+   - Built 2026-12-01 as `tools/precheck.py`, a lookup rather than findings. The
+     [checklist](../next-run-checklist.md#the-continuity-pre-check-2026-12-01) rides on the next run.
 4. **Cross-chapter tells as a tool report** (quality). The run #11 panel's top complaints were
    tics repeated across chapters (the glove in all 12 captain chapters), near-identical openings
    (8 of 19 open at the barrel or the slate) and recap paragraphs. awesome-novel-studio and
