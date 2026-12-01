@@ -250,6 +250,11 @@ def freeze(novel, n, k, exp, arm, role, root=ROOT):
         shelf = c.abs("reading/%s/shelf" % c.id)
         os.makedirs(shelf, exist_ok=True)
         shutil.copy(memory, os.path.join(shelf, "notes.md"))
+    if role == "continuity-editor":
+        # code's report, built again from the copy
+        draft = c.wfile("draft-r%d.md" % k)
+        room.run_tool([os.path.join(room.TOOLS, "lint.py"), draft, "--novel", c.novel, "--out",
+                       c.wfile("lint-r%d.txt" % k)], root)
     if role in ("story-editor", "clerk"):
         old = src.abs(src.round_dir(k))
         if os.path.isdir(old):
