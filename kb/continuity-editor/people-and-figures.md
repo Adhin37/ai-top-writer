@@ -25,7 +25,7 @@ him as never having left.
 ### In two hands
 
 ```
-F3 state  "turned the boathouse key in the lock" | C0003 has: "Orrin: the boathouse key" | she gave it to Orrin last chapter
+F3 state  "turned the boathouse key in the lock" | C0003 has: "Dellow: the boathouse key" | she gave it to Dellow last chapter
 ```
 
 ### Recovered too fast

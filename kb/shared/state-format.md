@@ -31,9 +31,9 @@ Appended, in chapter order, never rewritten. A header, then one line per key.
 ```
 =C0003= day 12, dusk to night | words 2410
 ev    Ysolde finds the Calder tally dated two days before the boy drowned; Quell refuses her the crossing at the harbour office; she rows the boy out past the bar alone, against his order, and loses her grip on the oar coming back
-at    Ysolde: the boathouse · Quell: the harbour office · Orrin: the quay steps
-kno   Ysolde+ the tally was signed before the boy drowned (the date on it) · Quell? suspects she has seen it · Orrin- does not know she went out
-has   Ysolde: the Calder tally, folded in her boot · Orrin: the boathouse key
+at    Ysolde: the boathouse · Quell: the harbour office · Dellow: the quay steps
+kno   Ysolde+ the tally was signed before the boy drowned (the date on it) · Quell? suspects she has seen it · Dellow- does not know she went out
+has   Ysolde: the Calder tally, folded in her boot · Dellow: the boathouse key
 cost  Ysolde: two fingers frostbitten, no grip in her left hand for days
 thr   ^T2 ~T4
 hook  Quell's lamp is lit in the office window when she comes back in
@@ -81,7 +81,7 @@ when.
 
 | ch | scene | who | where | tempo | two-hander |
 |---|---|---|---|---|---|
-| 3 | 1 | Ysolde, Orrin | the quay steps | quiet | yes |
+| 3 | 1 | Ysolde, Dellow | the quay steps | quiet | yes |
 | 3 | 2 | Ysolde, the Calder boy (dead) | the bar at night | tense | no |
 | 3 | 3 | Ysolde, Quell | the harbour office | tense | yes |
 
@@ -121,7 +121,7 @@ it into the bible; the clerk never edits `bible/`.
 ```
 # Fold — chapter 3
 new    the bar can be crossed on foot for an hour at the Long Ebb's lowest | bible/world.md | "the bar was dry for the length of a prayer"
-new    Orrin is Ysolde's cousin, not her brother | bible/cast/_extras.md | "your mother's sister's boy"
+new    Dellow is Ysolde's cousin, not her brother | bible/cast/_extras.md | "your mother's sister's boy"
 stale  "the Long Ebb — first appears ch 4" | bible/lexicon.md | on the page from ch 1
 ```
 
