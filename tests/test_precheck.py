@@ -176,5 +176,96 @@ class PrecheckTest(unittest.TestCase):
             self.assertEqual(fh.read(), self.out)
 
 
+class PrecheckFalseAlarmTest(unittest.TestCase):
+    """What the first runs on two real novels flagged wrongly or missed."""
+
+    EXTRAS = """# Extras
+
+the ferryman — the slip — ch 1 — dead, ch 12 (drowned at the bar)
+  old
+"""
+
+    LEXICON = """# Lexicon
+
+| canonical | who/what | never write as |
+|---|---|---|
+| Nessa Vane | the rower | Nesa |
+| the Wardens' Hall | the guild house | Warden Hall |
+| Tanner's Row | a street | Tanners Row |
+"""
+
+    CONTINUITY = """# Continuity
+
+=C0001= day 1, dusk | words 900
+ev    Nessa finds the tally
+at    Nessa: the boathouse
+kno   none
+has   Nessa: the Calder tally, folded in her inside pocket · the brass rule · the oar: on its rack
+thr   ~T1
+hook  the lamp
+"""
+
+    SOCIETY = """# Society
+
+- The rice board read 25 with the 15 crossed out.
+- A lamp takes one breath to light.
+"""
+
+    DRAFT = """---
+number: 2
+title: "The Bar"
+---
+
+The ferryman was at the slip. Nessa kept her hand in her inside pocket and the brass rule on
+the bench.
+
+She took one breath. The board read fifteen crossed out, a Warden at the door of Tanner's Row.
+
+The Sallows were there, and the Wardens, and a Tanner. Four years, she said. Four years.
+"""
+
+    def setUp(self):
+        self.fx = NovelFixture().__enter__()
+        fx = self.fx
+        fx.write("bible/cast/_extras.md", self.EXTRAS)
+        fx.write("bible/lexicon.md", self.LEXICON)
+        fx.write("bible/society.md", self.SOCIETY)
+        fx.write("state/continuity.md", self.CONTINUITY)
+        fx.write("work/ch0002/beats.md", "# Ch 2\nday      2\n")
+        draft = fx.write("work/ch0002/draft-r0.md", self.DRAFT)
+        self.lines = precheck.run(fx.novel(), 2, draft).splitlines()
+
+    def tearDown(self):
+        self.fx.__exit__()
+
+    def find(self, prefix):
+        return [l for l in self.lines if l.startswith(prefix)]
+
+    def test_a_death_dated_after_the_chapter_is_not_news(self):
+        self.assertEqual(self.find("warn dead:"), [])
+
+    def test_a_holder_carries_to_the_items_after_it(self):
+        objects = self.find("note object:")
+        self.assertEqual(len(objects), 1, objects)
+        self.assertIn('"brass rule"', objects[0])      # Nessa's, with no colon of its own
+        nessa = self.find("note person: Nessa Vane")[0]
+        self.assertIn("the Calder tally, folded in her inside pocket · the brass rule", nessa)
+        self.assertNotIn("the oar", nessa)
+
+    def test_where_an_item_is_kept_is_not_an_object(self):
+        self.assertFalse([l for l in self.lines if "inside pocket\" line" in l])
+
+    def test_plurals_and_possessives_of_known_names_are_not_misspellings(self):
+        self.assertEqual(self.find("warn name:"), [])
+
+    def test_one_and_a_past_tense_are_not_figures(self):
+        figures = " ".join(self.find("note figure:"))
+        self.assertNotIn("one breath", figures)
+        self.assertNotIn("fifteen crossed", figures)
+
+    def test_a_time_word_twice_on_a_line_is_one_note(self):
+        self.assertEqual(len([l for l in self.lines if '"Four years"' in l]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

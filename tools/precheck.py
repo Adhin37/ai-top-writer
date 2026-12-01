@@ -63,10 +63,18 @@ Lord Lady Master Mistress Sir Dame Mr Mrs Ms Miss Doctor Elder Father Mother Bro
 Uncle Grandfather Grandmother Prince Princess King Queen Harbourmaster""".split())
 # words after a number that are not the thing counted ("six old buckets")
 ADJECTIVES = set("""old new more other small big great long short little good bad full empty whole
-young high low same last first like extra""".split())
+young high low same last first like extra deep wide tall thick apiece abreast together across
+""".split())
 GENERIC = 4       # a noun the bible counts with this many different numbers is a unit, not a figure
 DEATH = re.compile(r"(?<!near )(?<!nearly )(?<!half )(?<!almost )(?<!as good as )"
                    r"\b(?:dead|died|killed|buried|drowned|hanged|corpse)\b", re.I)
+# a phrase ending in one of these is someone, not something
+PERSONS = set("""man men woman women boy boys girl girls child children mother father son daughter
+wife husband brother sister aunt uncle cousin widow cook guard soldier soldiers elder elders
+""".split())
+# where an item is kept, after the thing itself: 'the list, folded in his inside pocket'
+WHERE = re.compile(r",| (?:in|on|at|under|inside|by|beside|behind|against|into|onto|upon|from|"
+                   r"to|over|round|around|across) ")
 DETERMINER = re.compile(r"\b(?:the|a|an|his|her|their|its|[A-Z][\w-]*'s)\s+", re.I)
 
 
@@ -152,6 +160,31 @@ def items(value):
     return out
 
 
+def held(value, people):
+    """A `has`, `at` or `cost` value as [(holder, what, key)]: an item with no colon belongs to
+    the holder before it ('Iven: the list · the cord' -> both Iven's). An item whose key is not a
+    person ('the boathouse key: on its nail') is about a thing: holder '', key the thing."""
+    out, holder = [], ""
+    for who, what in items(value):
+        if who and any(p.named_in(who) for p in people):
+            holder = who
+            out.append((who, what, ""))
+        elif who:
+            holder = ""
+            out.append(("", what, who))
+        else:
+            out.append((holder, what, ""))
+    return out
+
+
+def dies_later(status, n):
+    """True when a roster line dates the death to chapter n or later ('dead, ch 5' read while
+    chapter 4 is checked: a replayed or benchmarked round, where the bible is newer than the
+    draft)."""
+    chs = [int(c) for c in re.findall(r"\bch (\d+)", status)]
+    return bool(chs) and min(chs) >= n
+
+
 def on_page(people, body):
     """{Person: first offset} for the cast the draft names, longest names first, masked."""
     found, masked = {}, body
@@ -174,13 +207,15 @@ def check_people(novel, n, ch, people, rep):
                     last_seen = b.number
                 if key not in ("at", "has", "cost"):
                     continue
-                for who, what in items(value):
-                    if who and p.named_in(who):
-                        newest[key] = (b.number, line_no, what)
-                        if DEATH.search(what):
-                            dead.append((b.number, key, "%s: %s" % (who, what)))
+                mine = [(who, what) for who, what, _k in held(value, people)
+                        if who and p.named_in(who)]
+                if mine:
+                    newest[key] = (b.number, line_no, " · ".join(w for _p, w in mine))
+                for who, what in mine:
+                    if DEATH.search(what):
+                        dead.append((b.number, key, "%s: %s" % (who, what)))
         line = ch.line_of(found[p])
-        if p.status and DEATH.search(p.status):
+        if p.status and DEATH.search(p.status) and not dies_later(p.status, n):
             dead.append((0, "roster", p.status))
         for num, key, text in dead[-1:]:
             where = "the roster" if not num else "C%04d %s" % (num, key)
@@ -191,7 +226,8 @@ def check_people(novel, n, ch, people, rep):
             rep.add("warn", "absent", "%s on the page (line %d); last in a block C%04d%s"
                     % (p.name, line, last_seen,
                        (", at C%04d: \"%s\"" % (at[0], clip(at[2], 110))) if at else ""))
-        parts = ["%s C%04d \"%s\"" % (k, newest[k][0], clip(newest[k][2], 110))
+        parts = ["%s C%04d \"%s\"" % (k, newest[k][0],
+                                      clip(newest[k][2], 150 if k == "has" else 110))
                  for k in ("at", "has", "cost") if k in newest]
         if last_seen is None:
             parts.append("in no block yet")
@@ -235,11 +271,13 @@ def check_objects(novel, n, ch, people, rep):
         for _line, key, value in b.lines:
             if key != "has":
                 continue
-            for who, what in items(value):
-                holder = who if any(p.named_in(who) for p in people) else ""
-                source = what if holder else who
-                for phrase in phrases(source):
-                    newest[phrase] = (b.number, "%s: %s" % (who, what) if who else what)
+            for holder, what, thing in held(value, people):
+                head = WHERE.split(re.sub(r"\([^)]*\)", "", thing or what), 1)[0]
+                for phrase in phrases(head):
+                    if phrase.split()[-1] in PERSONS:
+                        continue                   # 'the boy's mother: five coppers'
+                    newest[phrase] = (b.number, "%s: %s" % (holder or thing, what)
+                                      if holder or thing else what)
     hits = []
     for phrase, (num, item) in newest.items():
         m = object_pattern(phrase).search(ch.body)
@@ -274,7 +312,12 @@ def check_time(novel, n, ch, rep):
     for r in rows:
         rep.add("note", "time", "timeline day %s (ch %s): %s"
                 % (r.get("day"), r.get("ch"), clip(r.get("what happens"), 140)))
+    seen = set()
     for m in hits:
+        key = (ch.line_of(m.start()), m.group(0).lower())
+        if key in seen:
+            continue
+        seen.add(key)
         start = max(0, ch.body.rfind("\n", 0, m.start()) + 1, m.start() - 60)
         end = ch.body.find("\n", m.end())
         end = min(end if end >= 0 else len(ch.body), m.end() + 40)
@@ -283,6 +326,12 @@ def check_time(novel, n, ch, rep):
 
 
 # ------------------------------------------------------------------ figures
+
+def verb(word):
+    """'crossed', 'tied': a past tense after a number is not the thing counted ('fifteen crossed
+    out'); 'reed', 'shed' and 'bed' are nouns."""
+    return len(word) >= 5 and word.endswith("ed") and not word.endswith("eed")
+
 
 def bible_figures(novel):
     """{noun stem: [(file:line, line)]} for every line of the bible and the plan's timeline that
@@ -298,7 +347,7 @@ def bible_figures(novel):
         for i, line in enumerate(mdio.read_text(path).split("\n"), 1):
             for m in FIGURE.finditer(line):
                 noun = m.group(2).lower()
-                if noun in STOP or noun in ADJECTIVES:
+                if noun in STOP or noun in ADJECTIVES or verb(noun):
                     continue
                 out.setdefault(stem(noun), []).append(
                     ("%s:%d" % (rel, i), line, m.group(1).lower()))
@@ -312,9 +361,12 @@ def check_figures(novel, ch, rep):
         noun = m.group(2).lower()
         key = stem(noun)
         num = m.group(1).lower()
-        if noun in STOP or noun in ADJECTIVES or key not in index or (num, key) in seen:
+        if (noun in STOP or noun in ADJECTIVES or key not in index or (num, key) in seen
+                or verb(noun)):
             continue
         rows = index[key]
+        if num in ("one", "1") and any(r[2] in ("one", "1") for r in rows):
+            continue                           # 'one breath': the bible says one too, or nothing
         if len({r[2] for r in rows}) >= GENERIC:
             # a unit the bible counts every way (days, men, steps): only the same number is news
             rows = [r for r in rows if r[2] == num]
@@ -338,16 +390,19 @@ def check_figures(novel, ch, rep):
 def check_names(novel, ch, people, rep):
     known = set()
     for term in novel.lexicon_terms() + [p.name for p in people]:
-        known.update(w for w in re.split(r"[^\w'-]+", term) if w[:1].isupper())
+        known.update(re.sub(r"'s?$", "", w) for w in re.split(r"[^\w'-]+", term)
+                     if w[:1].isupper())
     singles = {w for w in known if len(w) >= 4}
     seen = set()
     # a capitalised word mid-sentence: a name, not the head of a sentence
     for m in re.finditer(r"(?<=[a-z,;] )([A-Z][a-z]{3,})\b", ch.body):
         word = m.group(1)
-        if word in known or word in seen:
+        # 'three Ishens at this table' is the family, 'the Warden' one of the Wardens: not a
+        # misspelling
+        forms = {word, word + "s", word + "es", re.sub(r"e?s$", "", word)}
+        if forms & known or word in seen:
             continue
-        # 'three Ishens at this table' is the family, not a misspelling
-        close = sorted(n for n in singles if near(n, word) and word not in (n + "s", n + "es"))
+        close = sorted(n for n in singles if near(n, word))
         if close:
             seen.add(word)
             rep.add("warn", "name", "line %d \"%s\", near %s"
