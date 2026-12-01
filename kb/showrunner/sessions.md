@@ -64,5 +64,6 @@ chapter, verbatim, when they ask for [plan.md](plan.md) first.
 
 You run one chapter of [loop.md](loop.md), and the next chapter's beats when your brief says so,
 then stop on the brief's closing line. The orchestrator paces: read no usage, skip loop.md's
-*Pause at a chapter boundary* and schedule nothing. If a hook says the window is past 95%, use the
+*Pause at a chapter boundary* and schedule nothing. In a test run you change no toolkit file and
+commit nothing: a fix you would make is a finding in the run's log, for the orchestrator. If a hook says the window is past 95%, use the
 `handoff` skill as usual.

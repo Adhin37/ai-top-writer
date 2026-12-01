@@ -85,7 +85,7 @@ Two exceptions, both logged:
 - **Pre-flight:**
   ```
   git rev-parse --short HEAD                  # the commit
-  git status --short                          # empty: commit toolkit edits first (CLAUDE.md allows it)
+  git status --short                          # empty: the orchestrator commits toolkit edits first (CLAUDE.md allows it)
   date -u +%FT%TZ                             # the UTC start: trace.py --since
   python3 -m unittest discover tests          # must pass
   python3 tools/kb_check.py                   # must be clean
