@@ -37,7 +37,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from lib import mdio  # noqa: E402
+from lib import mdio, textstats  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
@@ -262,19 +262,7 @@ def check_leaks(kb, names, terms, source, out):
                             % (os.path.relpath(path, os.path.dirname(kb)), line, noun, source)))
 
 
-def _near(a, b):
-    """True when two different names are one edit apart (both 5+ letters), or one is the other
-    plus at most two letters (both 4+): the copies a new name makes of an old one."""
-    if a == b or min(len(a), len(b)) < 4:
-        return False
-    if abs(len(a) - len(b)) <= 2 and (a.startswith(b) or b.startswith(a)):
-        return True
-    if min(len(a), len(b)) < 5 or abs(len(a) - len(b)) > 1:
-        return False
-    if len(a) == len(b):
-        return sum(x != y for x, y in zip(a, b)) == 1
-    short, long_ = sorted((a, b), key=len)
-    return any(long_[:i] + long_[i + 1:] == short for i in range(len(long_)))
+_near = textstats.near
 
 
 def check_near_names(kb, names, source, out):
