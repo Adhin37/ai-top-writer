@@ -16,7 +16,10 @@ What it holds, in order:
   - the beat sheet, whole;
   - `novel.md`, `bible/premise.md` and `bible/lexicon.md`, whole;
   - the voice rows (`bible/cast/_voices.md`) of the speakers on the sheet's `voices` line;
-  - every bible file the sheet names by path (the speakers' profiles), whole;
+  - every bible file the sheet names by path (the speakers' profiles), whole, except: a profile's
+    dated history (`ch 9  ...`, `day 13  ...`) keeps its newest HISTORY_KEEP entries and those
+    about a chapter the sheet names, the rest a `[lines a-b: older history]` line; `_extras.md`
+    keeps the walk-ons the sheet names and lists the others by name;
   - bible sections the sheet names (`world.md § The docks`), then sections whose heading names a
     place or term the sheet uses, up to SECTION_BUDGET characters; a section over SECTION_MAX is
     left to the writer's Grep;
@@ -30,7 +33,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from lib import mdio  # noqa: E402
-from lib.novel import Novel  # noqa: E402
+from lib.novel import Novel, ROSTER_LINE  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SECTION_BUDGET = 24000   # characters (~6k tokens) of bible sections matched by heading
@@ -44,6 +47,9 @@ REF_RE = re.compile(r"\b([\w-]+\.md) ?§ ?([^)·;,\n]+)")
 ARTICLE = re.compile(r"^(the|a|an) ", re.I)
 SKIP_TITLES = {"other", "others", "notes", "sources", "unsure", "open questions"}
 SCENE_BREAK = "* * *"
+HISTORY_KEEP = 2         # newest entries of a profile's chapter-by-chapter history kept whole
+ENTRY_RE = re.compile(r"^([ \t]*)(?:ch|chs|day|days) \d+\b")
+CH_RE = re.compile(r"\b(?:ch|chs|chapters?) ?(\d+)\b", re.I)
 
 
 def _rel(nov, path):
@@ -223,6 +229,104 @@ def named_files(nov, sheet, voices_line):
     return out
 
 
+def history(lines):
+    """[(first, last)] 0-based line ranges of a profile's dated entries (`ch 9  day 13, first
+    light: ...`, `day 5  drew her forty dips`), each with the lines that continue it, grouped into
+    runs of adjacent entries: [[(first, last), ...], ...]."""
+    runs, i = [], 0
+    while i < len(lines):
+        m = ENTRY_RE.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        indent, j = len(m.group(1)), i + 1
+        while (j < len(lines) and lines[j].strip() and lines[j][:1] in " \t"
+               and not ENTRY_RE.match(lines[j])
+               and len(lines[j]) - len(lines[j].lstrip()) >= max(indent, 1)):
+            j += 1
+        if runs and runs[-1][-1][1] == i - 1:
+            runs[-1].append((i, j - 1))
+        else:
+            runs.append([(i, j - 1)])
+        i = j
+    return runs
+
+
+def trim_profile(text, wanted):
+    """A profile with each run of dated entries cut to its newest HISTORY_KEEP and the entries
+    about a chapter the sheet names (`wanted`); the rest becomes one line giving their line range.
+    Returns (text, entries left out)."""
+    lines = text.split("\n")
+    drop = []
+    for run in history(lines):
+        if len(run) <= HISTORY_KEEP + 1:
+            continue
+        for first, last in run[:-HISTORY_KEEP]:
+            chs = {int(c) for c in CH_RE.findall("\n".join(lines[first:last + 1]))}
+            if not chs & wanted:
+                drop.append((first, last))
+    if not drop:
+        return text, 0
+    out, i, k = [], 0, 0
+    while i < len(lines):
+        if k < len(drop) and drop[k][0] == i:
+            first = i
+            chs = set()
+            while k < len(drop) and drop[k][0] == i:
+                chs |= {int(c) for c in CH_RE.findall("\n".join(lines[i:drop[k][1] + 1]))}
+                i = drop[k][1] + 1
+                k += 1
+            indent = re.match(r"[ \t]*", lines[first]).group(0)
+            span = "" if not chs else (" (ch %d)" % min(chs) if len(chs) == 1
+                                       else " (ch %d-%d)" % (min(chs), max(chs)))
+            out.append("%s[lines %d-%d: older history%s, left out of the brief; Read by lines]"
+                       % (indent, first + 1, i, span))
+            continue
+        out.append(lines[i])
+        i += 1
+    return "\n".join(out), len(drop)
+
+
+def roster_entries(text):
+    """(preamble lines, [(name, entry lines)]) of `_extras.md`: an entry is a roster line and the
+    indented lines under it."""
+    pre, entries = [], []
+    text = re.sub(r"<!--.*?-->\n?", "", text, flags=re.S)     # the template's example entry
+    for line in text.split("\n"):
+        m = ROSTER_LINE.match(line)
+        if m:
+            entries.append((m.group(1).strip(), [line]))
+        elif entries and (line[:1] in " \t" and line.strip()):
+            entries[-1][1].append(line)
+        elif not entries:
+            pre.append(line)
+    return pre, entries
+
+
+def on_sheet(name, sheet):
+    """A walk-on the sheet names: by their name's keys, or 'the boatman' for 'the dock boatman'."""
+    if on_line(name, sheet):
+        return True
+    words = re.findall(r"[\w'-]+", name)
+    return (not any(w[:1].isupper() for w in words) and len(words) > 1
+            and re.search(r"\bthe %s\b" % re.escape(words[-1].lower()), sheet, re.I) is not None)
+
+
+def trim_roster(text, sheet):
+    """`_extras.md` cut to its preamble and the walk-ons the sheet names; the others by name."""
+    pre, entries = roster_entries(text)
+    keep = [e for e in entries if on_sheet(e[0], sheet)]
+    if len(keep) == len(entries):
+        return text, 0
+    left = [name for name, _l in entries if not any(name == k[0] for k in keep)]
+    out = [l for l in pre]
+    for _name, lines in keep:
+        out += lines + [""]
+    out.append("[%d other walk-ons, left out of the brief; Grep for one: %s]"
+               % (len(left), " · ".join(left)))
+    return "\n".join(out), len(left)
+
+
 def build(novel, n, out=None):
     """Write the brief; return (its path, '<size>: <what it holds>')."""
     nov = Novel(os.path.abspath(novel))
@@ -251,10 +355,25 @@ def build(novel, n, out=None):
         held.append("voices %d" % (len(rows) - 2))
 
     named = named_files(nov, sheet, voices_line)
+    wanted = {int(c) for c in CH_RE.findall(sheet)} - {n}     # earlier chapters it names
+    cut_history = cut_walkons = 0
     for rel in named:
-        parts += part(rel, mdio.read_text(nov.path(*rel.split("/"))))
+        text, label = mdio.read_text(nov.path(*rel.split("/"))), rel
+        if rel == "bible/cast/_extras.md":
+            text, cut = trim_roster(text, sheet)
+            label += ", the walk-ons this sheet names" if cut else ""
+            cut_walkons += cut
+        elif rel.startswith("bible/cast/"):
+            text, cut = trim_profile(text, wanted)
+            label += ", its older history by line range" if cut else ""
+            cut_history += cut
+        parts += part(label, text)
     if named:
         held.append("files %d" % len(named))
+    if cut_history:
+        held.append("%d history entries by line range" % cut_history)
+    if cut_walkons:
+        held.append("%d walk-ons by name" % cut_walkons)
 
     secs, big = sections(nov, sheet, named)
     for rel, first, last, text in secs:

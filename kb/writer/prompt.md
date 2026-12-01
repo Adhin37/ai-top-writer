@@ -31,7 +31,9 @@ You are given a novel directory, a chapter number, the brief's path, and the pat
      learns, the scenes, the ending); `novel.md` (narration, tone, the style anchor you write in,
      channels, content limits); the premise; the lexicon; the speakers' voice rows and profiles;
      the bible sections the sheet names; from chapter 2 on, the last continuity block and the
-     previous chapter's final scene, for where things stand and how the voice sounds;
+     previous chapter's final scene, for where things stand and how the voice sounds. A long
+     profile keeps its newest history entries; a `[lines 40-90: older history ...]` line marks
+     the ones left out: Read those lines when the chapter calls back to them;
    - for a fact you are about to write that the brief does not hold: Grep the bible for the name
      or term, then Read that section only. Do not read earlier chapters;
    - for chapter 1, [orienting-the-reader.md](orienting-the-reader.md) before you draft;

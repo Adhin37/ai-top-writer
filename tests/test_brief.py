@@ -103,7 +103,7 @@ class BriefTest(unittest.TestCase):
         self.assertIn("bible/cast/nessa.md", parts)
         self.assertIn("bible/cast/quell.md", parts)
         self.assertIn("bible/cast/net-mender.md", parts)
-        self.assertIn("bible/cast/_extras.md", parts)
+        self.assertTrue(any(p.startswith("bible/cast/_extras.md") for p in parts), parts)
         self.assertIn("files 4", line)
         self.assertTrue(line.split(":")[0].endswith("k") or line.split(":")[0].isdigit())
 
@@ -155,6 +155,51 @@ class BriefTest(unittest.TestCase):
         text = self.build()[0]
         self.assertIn("A short scene.", text)
         self.assertNotIn("chalked on the boathouse door", text)
+
+    def test_a_long_history_keeps_its_newest_entries_and_the_chapters_the_sheet_names(self):
+        entries = "".join("ch %d      day %d: Nessa entry %d\n          goes on %d\n"
+                          % (c, c, c, c) for c in range(1, 9))
+        self.fx.write("bible/cast/nessa.md", PROFILE % ("Nessa Vane", "protagonist", "Nessa", "x")
+                      + "wants     the tally\n" + entries + "voice     _voices.md row\n")
+        self.fx.write("work/ch0002/beats.md", SHEET + "\nAs in ch 3, the bar.\n")
+        text, line = self.build()
+        nessa = text.split('<part from="bible/cast/nessa.md')[1].split("</part>")[0]
+        self.assertTrue(nessa.startswith(", its older history by line range"), nessa[:80])
+        for kept in ("wants     the tally", "Nessa entry 3", "Nessa entry 7", "goes on 8",
+                     "voice     _voices.md row"):
+            self.assertIn(kept, nessa)
+        for cut in ("Nessa entry 1", "Nessa entry 2", "Nessa entry 4", "Nessa entry 6"):
+            self.assertNotIn(cut, nessa)
+        self.assertRegex(nessa, r"\[lines \d+-\d+: older history \(ch 1-2\), left out")
+        self.assertRegex(nessa, r"\[lines \d+-\d+: older history \(ch 4-6\), left out")
+        self.assertIn("5 history entries by line range", line)
+
+    def test_a_short_history_stays_whole(self):
+        entries = "".join("ch %d      Nessa entry %d\n" % (c, c) for c in range(1, 4))
+        self.fx.write("bible/cast/nessa.md", PROFILE % ("Nessa Vane", "protagonist", "Nessa", "x")
+                      + entries)
+        text = self.build()[0]
+        self.assertIn("Nessa entry 1", text)
+        self.assertIn('<part from="bible/cast/nessa.md">', text)
+
+    def test_the_roster_keeps_the_walk_ons_the_sheet_names(self):
+        self.fx.write("bible/cast/_extras.md", """# Walk-ons
+
+Tam Orrin — boathouse lad — ch 1 — alive
+  quick hands
+the dock boatman — the quay — ch 1 — alive
+  ferries the tally
+the lamp woman — the lighthouse — ch 1 — alive
+  never seen here
+""")
+        self.fx.write("work/ch0002/beats.md", SHEET + "\nThe boatman waits at the slip.\n")
+        text = self.build()[0]
+        roster = text.split('<part from="bible/cast/_extras.md')[1].split("</part>")[0]
+        self.assertIn("quick hands", roster)                       # Tam, by name
+        self.assertIn("ferries the tally", roster)                 # 'the boatman'
+        self.assertNotIn("never seen here", roster)
+        self.assertIn("[1 other walk-ons, left out of the brief; Grep for one: the lamp woman]",
+                      roster)
 
     def test_chapter_1_has_no_state(self):
         self.fx.write("work/ch0001/beats.md", SHEET)
