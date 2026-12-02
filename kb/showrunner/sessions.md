@@ -44,6 +44,12 @@ Before each chapter:
    the closing line can sit unread until the user writes; the heartbeat is what picks it up.
    `CronDelete` it when the last chapter is done or you stop for a reset.
 
+The app starts a session only on the user's own turn, or on a session note that follows one. On a
+turn a cron or a heartbeat began, `user_asked` is refused and messaging a chapter session is
+blocked. On such a turn, do everything else (verify, record, log), then propose the next chapter:
+the same call with `initiation: own_initiative`. Its card waits for the user's click, and you tell
+them in one line that it waits.
+
 Then wait: the app continues you each time it ends a turn, and it ends one on every role it waits
 for. A note with no text is a waiting turn: answer it with no tool call and no text. A note with
 text is news: a `CHAPTER N DONE` line, a stop, or a question, which you answer. The closing line is a report, not proof: check `room.py where` before the next
