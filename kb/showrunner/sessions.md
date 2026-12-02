@@ -37,6 +37,12 @@ Before each chapter:
 3. Start the chapter session: `start_session` with `initiation: user_asked`, `context: fresh`,
    `use_worktree: false` (`novels/` is gitignored: a worktree has no novel), `effort: medium`, a
    `name` like `{slug}-chNN`, and the brief below as `prompt`.
+4. Arm a heartbeat: load `CronCreate` and make a recurring job (`7,27,47 * * * *`) with the prompt
+   *"Heartbeat: run `room.py where novels/{slug}` and list_sessions {"linked": true}. If the
+   chapter session is idle and its chapter is folded, act on it as on its closing line; otherwise
+   end the turn with no text."* The app stops continuing you after a long run of waiting notes, so
+   the closing line can sit unread until the user writes; the heartbeat is what picks it up.
+   `CronDelete` it when the last chapter is done or you stop for a reset.
 
 Then wait: the app continues you each time it ends a turn, and it ends one on every role it waits
 for. A note with no text is a waiting turn: answer it with no tool call and no text. A note with
