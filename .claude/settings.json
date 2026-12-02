@@ -144,5 +144,12 @@
   "statusLine": {
     "type": "command",
     "command": "python3 \"${CLAUDE_PROJECT_DIR}\"/.claude/skills/handoff/scripts/statusline.py"
+  },
+  "enabledPlugins": {
+    "session-report@anthropic-plugin-directory": false,
+    "claude-md-management@anthropic-plugin-directory": false,
+    "smart-commits-git-commit-message-generator@anthropic-plugin-directory": false,
+    "cache-guard@anthropic-plugin-directory": false,
+    "split-commits@split-commits-local": false
   }
 }
