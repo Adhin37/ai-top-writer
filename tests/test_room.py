@@ -370,6 +370,18 @@ class RoomTest(unittest.TestCase):
         code, out = self.run_room("clerk", self.novel, "2", "1")
         self.assertNotIn("answers no continuity", out)
 
+    def test_clerk_gets_the_continuity_findings_the_chapter_kept(self):
+        self.clerk_ready(700)
+        self.fx.write("work/ch0002/continuity-r1.md", '# Continuity\nlint x\nchecked y\n'
+                      'F1 number "he got to eight" | cast/a.md: "two spears" | count\n')
+        self.fx.write("work/ch0002/notes-r1.md", "verdict ACCEPT\n\n## Continuity\nnone\n")
+        code, out = self.run_room("clerk", self.novel, "2", "1")
+        self.assertIn("Continuity open: novels/long-ebb/work/ch0002/continuity-r1.md.", out)
+        self.fx.write("work/ch0002/notes-r1.md", "verdict ACCEPT\n\n## Continuity\nF1 dismissed "
+                      "— the escort grew at the step\n")
+        code, out = self.run_room("clerk", self.novel, "2", "1")
+        self.assertNotIn("Continuity open", out)
+
     def test_clerk_asks_the_reader_to_compress_first_over_the_cap(self):
         self.clerk_ready(812)
         code, out = self.run_room("clerk", self.novel, "2", "1")
@@ -410,6 +422,35 @@ class RoomTest(unittest.TestCase):
         self.assertIn("overdue  F2 due ch 2", out)
         code, out = self.run_room("beats", self.novel, "3")
         self.assertEqual(code, 2)
+
+    def test_plan_sends_the_whole_debt_and_the_fold_gaps_to_the_planner(self):
+        self.fx.chapter(2, title="The Bar", slug="the-bar")      # F2, due by ch 2, still owed
+        self.fx.write("work/ch0002/fold.md", "none\n")
+        self.agent("p3", "PLANNER DONE fold | bible/world.md | gaps 3 | changed 0\n"
+                   "gap the ferry's fare is not in the plan rows\n"
+                   "gap canon how old is the ferryman\n"
+                   "gap state/threads.md lacks the bar thread", "planner-ch03")
+        code, out = self.run_room("plan", self.novel, "--gaps", "p3")
+        self.assertEqual(code, 0, out)
+        self.assertIn("plan · before chapter 3", out)
+        self.assertIn('@ spawn planner as "planner-ch03"\nNovel: novels/long-ebb. Task: plan. '
+                      "Debt: overdue  F2 due ch 2", out)
+        self.assertNotIn("…", out.split("@ spawn", 1)[1].split("\n")[1])
+        self.assertIn("Fold gaps: gap the ferry's fare is not in the plan rows", out)
+        self.assertNotIn("gap canon how old", out)
+        self.assertNotIn("lacks the bar thread", out)
+        self.assertIn("then, on PLANNER DONE plan:", out)
+
+    def test_plan_continues_the_planner_that_folded(self):
+        self.fx.chapter(2, title="The Bar", slug="the-bar")
+        self.fx.write("work/ch0002/fold.md", "none\n")
+        self.fx.write("work/ch0002/folder.txt", "planner-ch03 spawned for chapter 2's fold\n")
+        code, out = self.run_room("plan", self.novel, "--direction", "more of the ferry")
+        self.assertEqual(code, 0, out)
+        self.assertIn("@ continue planner-ch03\nTask: plan. Debt: ", out)
+        self.assertIn("Direction from the user: more of the ferry", out)
+        code, out = self.run_room("plan", self.novel, "--cold")
+        self.assertIn('@ spawn planner as "planner-ch03"', out)
 
     def test_fold_with_nothing_for_the_bible_spawns_no_planner(self):
         self.fx.write("work/ch0001/fold.md", "# Fold — chapter 1\nnone\n")

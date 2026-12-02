@@ -32,8 +32,9 @@ DUE_COLS = {"facts": "due by ch", "faces": "on the page by ch", "promises": "pai
 
 
 def clip(text, n=90):
+    """One line; cut at n characters with an ellipsis, or whole when n is None."""
     text = re.sub(r"\s+", " ", str(text or "")).strip()
-    return text if len(text) <= n else text[:n - 1].rstrip() + "…"
+    return text if n is None or len(text) <= n else text[:n - 1].rstrip() + "…"
 
 
 def landed(status):
@@ -106,14 +107,14 @@ def debt(nov):
                 continue
             cell = r.get(DUE_COLS[kind]).strip()
             due = row_due(r, DUE_COLS[kind])
-            what = clip(describe(kind, r), 60)
+            what = clip(describe(kind, r), None)   # whole: the planner gets them verbatim
             if due is not None and due <= last:
-                out.append("overdue  %s due ch %d, %s: %s" % (rid, due, clip(status, 40), what))
+                out.append("overdue  %s due ch %d, %s: %s" % (rid, due, clip(status, None), what))
             elif due is not None and due > horizon:
                 out.append("beyond   %s due ch %d, past the last planned row (ch %d): %s"
                            % (rid, due, horizon, what))
             elif due is None:
-                out.append("beyond   %s due \"%s\", no chapter yet: %s" % (rid, clip(cell, 30),
+                out.append("beyond   %s due \"%s\", no chapter yet: %s" % (rid, clip(cell, None),
                                                                          what))
     if not nov.pressure():
         out.append("pressure no L1 or C1 rows: add them, with a step for each accepted chapter")

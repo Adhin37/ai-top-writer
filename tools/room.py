@@ -37,6 +37,10 @@ Steps (NOVEL is the novel directory, N the chapter, K the round):
   room.py canon NOVEL PLANNER_ID     after a planner's hand-back with `gap canon` lines (fan
                                      fiction): the canon researcher's lookup, then the planner
                                      continued to finish its task
+  room.py plan NOVEL                 kb/showrunner/plan.md: the ledger's debt, whole, and the planner's
+                                     plan task. It continues the planner that folded the last
+                                     chapter (fresh with --cold); --gaps ID adds that fold's
+                                     non-state `gap` lines verbatim; --direction TEXT the user's
   room.py where NOVEL                which chapter and step the files say the room is at
 
 Every step takes `--log LOG` (an experiment's working log) and `--agent ID`, repeatable or comma-separated: the
@@ -249,12 +253,28 @@ def compress(c, k, words):
                     "what you expect; drop what you no longer need." % (words, reading.NOTES_CAP))
 
 
+def open_continuity(c, k):
+    """The accepted round's continuity file when a finding in it is not dismissed in the notes,
+    else None: the story editor accepted over it and the line editor may not change a fact, so the
+    clerk sees it."""
+    cont, notes = c.wfile("continuity-r%d.md" % k), c.abs(c.wfile("notes-r%d.md" % k))
+    if not os.path.isfile(c.abs(cont)):
+        return None
+    found = [m.group(1) for m in map(wire.FINDING.match, (l.strip() for l in mdio.read_text(
+        c.abs(cont)).splitlines())) if m]
+    said = mdio.read_text(notes) if os.path.isfile(notes) else ""
+    dismissed = set(re.findall(r"^\s*F(\d+)\s+dismissed\b", said, re.M))
+    return cont if [f for f in found if f not in dismissed] else None
+
+
 def clerk(c, k):
+    cont = open_continuity(c, k)
     return dispatch("spawn", "clerk", "Novel: %s. Chapter %d: %s. Notes: %s. Facts: %s. Beats: %s. "
                     "Accepted round: %s/." % (c.novel, c.n, c.chapter_file,
                                               c.wfile("notes-r%d.md" % k),
                                               c.wfile("facts-r%d.md" % k), c.wfile("beats.md"),
-                                              c.round_dir(k)) + last_block_note(c)
+                                              c.round_dir(k))
+                    + (" Continuity open: %s." % cont if cont else "") + last_block_note(c)
                     + bible_map_note(c),
                     "clerk ch%02d" % c.n)
 
@@ -514,12 +534,13 @@ def step_beats(c, cold=False):
     lines = ["ch %d · step 1 beats" % c.n]
     if c.nov.plan_row(c.n) is None:
         raise Stop("chapter %d has no plan row in plan/chapters.md: run kb/showrunner/plan.md "
-                   "first" % c.n)
+                   "first (python3 tools/room.py plan %s)" % (c.n, c.novel))
     if not os.path.isfile(c.nov.path("state", "threads.md")):
         raise Stop("state/threads.md is missing: the planner's ledger task writes it first")
     late = overdue(c.nov)
     if late:
-        raise Stop("\n".join(["the ledger has rows past due: run kb/showrunner/plan.md first"]
+        raise Stop("\n".join(["the ledger has rows past due: run kb/showrunner/plan.md first "
+                              "(python3 tools/room.py plan %s)" % c.novel]
                               + shown(late, "python3 tools/status.py %s --debt" % c.novel, "  ")))
     pause = usage_pause()
     if pause:
@@ -780,11 +801,12 @@ def step_fold(c, cold=False):
     beats = ["", "then, for chapter %d (when it is in the run):" % nxt.n]
     late, warm = overdue(nxt.nov), []
     if nxt.nov.plan_row(nxt.n) is None:
-        beats.append("  no plan row for chapter %d: kb/showrunner/plan.md first" % nxt.n)
+        beats.append("  no plan row for chapter %d: kb/showrunner/plan.md first (python3 "
+                     "tools/room.py plan %s)" % (nxt.n, c.novel))
     if late:
-        beats += ["  the ledger has rows past due: kb/showrunner/plan.md first, then "
-                  "room.py beats"] + shown(late, "python3 tools/status.py %s --debt" % c.novel,
-                                           "    ")
+        beats += ["  the ledger has rows past due: kb/showrunner/plan.md first (python3 "
+                  "tools/room.py plan %s), then room.py beats" % c.novel]
+        beats += shown(late, "python3 tools/status.py %s --debt" % c.novel, "    ")
     blocked = len(beats) > 2
     if count and not blocked:
         warm = [planner_beats(nxt)]
@@ -810,6 +832,49 @@ def step_adopt(c, reader_id, transcripts=None):
     line = reading.adopt(c.abs(c.novel), c.abs(folder), c.root)
     return ["ch %d · the every-%d re-read" % (c.n, reading.REREAD_EVERY), "filed " + text.strip(),
             "adopted " + line], [], None, []
+
+
+def fold_gaps(agent_id, transcripts=None):
+    """A planner's `gap` lines that wait for the plan, verbatim: not `gap canon` (room.py canon)
+    and not one that names a `state/` file (the clerk's, loop.md)."""
+    try:
+        path = handback.find_transcript(agent_id, transcripts or handback.default_transcripts())
+    except FileNotFoundError as exc:
+        raise Stop(str(exc))
+    return [l.strip() for l in (handback.last_handback(path) or "").splitlines()
+            if re.match(r"^gap\b", l.strip()) and not re.match(r"^gap\s+canon\b", l.strip())
+            and "state/" not in l]
+
+
+def step_plan(c, cold=False, gaps_from=None, direction=None, transcripts=None):
+    """c is the next chapter (last + 1). The debt goes to the planner whole; `shown` caps only
+    what this step prints for the showrunner."""
+    debt = status.debt(c.nov)
+    lines = ["plan · before chapter %d" % c.n, "debt %d line(s)" % len(
+        [l for l in debt if not l.startswith("clean")])]
+    lines += shown(debt, "python3 tools/status.py %s --debt" % c.novel, "  ")
+    text = "Task: plan. Debt: %s" % " / ".join(debt)
+    gaps = fold_gaps(gaps_from, transcripts) if gaps_from else []
+    if gaps:
+        lines.append("gaps %d line(s) from %s's fold" % (len(gaps), gaps_from))
+        text += " Fold gaps: %s" % " / ".join(gaps)
+    if direction:
+        text += " Direction from the user: %s" % direction
+    prev = Chapter(c.abs(c.novel), c.n - 1, c.root) if c.n > 1 else None
+    warm = bool(prev and not cold and any(os.path.isfile(prev.abs(prev.wfile(f)))
+                                          for f in (FOLDER, AHEAD)))
+    if warm:
+        sends = [dispatch("continue", "planner-ch%02d" % c.n, text)]
+        lines.append("planner-ch%02d folded chapter %d: continue it (if it cannot be resumed: "
+                     "python3 tools/room.py plan %s --cold)" % (c.n, c.n - 1, c.novel))
+    else:
+        sends = [dispatch("spawn", "planner", "Novel: %s. %s" % (c.novel, text) + bible_map_note(c),
+                          "planner-ch%02d" % c.n)]
+    then = ("then, on PLANNER DONE plan: `gap canon` lines first (room.py canon); then python3 "
+            "tools/status.py %s --debt: a line still standing goes back to the planner, verbatim. "
+            "Clean: python3 tools/room.py beats %s %d, or approve if its beats are written"
+            % (c.novel, c.novel, c.n))
+    return lines, sends, then, []
 
 
 # ---------------------------------------------------------------- where
@@ -902,7 +967,7 @@ def where(novel, root=ROOT):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("step", choices=("beats", "approve", "round", "judge", "clerk", "fold",
-                                     "adopt", "canon", "where"))
+                                     "adopt", "canon", "plan", "where"))
     ap.add_argument("novel")
     ap.add_argument("rest", nargs="*", help="N, K, the agent id: as the step needs")
     ap.add_argument("--log", help="append hand-backs and dispatches to this working log")
@@ -913,6 +978,9 @@ def main(argv=None):
     ap.add_argument("--cold", action="store_true", help="fold: chapter N+1's planner was not "
                     "sent at ACCEPT; spawn a fresh one for the fold. beats: spawn a fresh planner "
                     "instead of continuing the one that folded chapter N-1")
+    ap.add_argument("--gaps", metavar="ID", help="plan: the planner whose fold's `gap` lines go "
+                    "into the plan task, verbatim")
+    ap.add_argument("--direction", help="plan: the user's direction, verbatim")
     ap.add_argument("--transcripts", help="directory holding the transcripts (tests)")
     ap.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
@@ -924,6 +992,17 @@ def main(argv=None):
         if args.step == "where":
             n, line = where(args.novel, args.root)
             print("ch %d · %s" % (n, line))
+            return 0
+        if args.step == "plan":
+            if args.rest:
+                raise Stop("plan takes no argument after NOVEL")
+            nov = Novel(os.path.join(args.root, os.path.relpath(os.path.abspath(args.novel),
+                                                                args.root)))
+            c = Chapter(args.novel, nov.last_chapter + 1, args.root)
+            lines, sends, then, _ = step_plan(c, args.cold, args.gaps, args.direction,
+                                              args.transcripts)
+            lines += append_log(args.log, list(args.agent), sends, args.transcripts, args.root)
+            print(render(lines, sends, then))
             return 0
         need = {"beats": 1, "approve": 1, "round": 2, "judge": 3, "clerk": 2, "fold": 1, "adopt": 2,
                 "canon": 1}

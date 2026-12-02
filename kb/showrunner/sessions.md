@@ -38,8 +38,10 @@ Before each chapter:
    `use_worktree: false` (`novels/` is gitignored: a worktree has no novel), `effort: medium`, a
    `name` like `{slug}-chNN`, and the brief below as `prompt`.
 
-Then wait: the app continues you when it ends its turn. Its closing line is a report, not proof:
-check `room.py where` before the next chapter. If the session stopped mid-chapter (a limit, an
+Then wait: the app continues you each time it ends a turn, and it ends one on every role it waits
+for. A note whose line is not the brief's `CHAPTER N DONE` (or a stop) needs nothing from you: no
+tool call, one word. The closing line is a report, not proof: check `room.py where` before the next
+chapter. If the session stopped mid-chapter (a limit, an
 error), send it *"continue"* rather than start another; it holds the warm agents.
 
 Keep your own context small: the closing line, the usage reading, and whatever the run's log needs.
@@ -53,12 +55,13 @@ Chapter session for /write: chapter {N} of {slug}, from the step
 kb/showrunner/sessions.md (§ In a chapter session). {Run {k}: `.test-run` is armed, log every finding
 and hand-back into {log} as loop.md and its earlier chapters do. Read neither the test-run protocol
 nor the checklist.} Run chapter {N} to its fold; then, {if chapter {N+1} is to be written: its beats
-and approval with the warm planner, and stop before its writer | stop}. End on one line:
+and approval with the warm planner, and stop before its writer | stop}. While a role is out, end
+your turn on `waiting: <role>` alone. End on one line:
 CHAPTER {N} DONE | rounds {r} | click-next {c} | continuity r0 {f} | next: {what room.py where prints}
 ```
 
 Leave out the braced run sentence outside a test run. Add the fold's `gap` lines from the last
-chapter, verbatim, when they ask for [plan.md](plan.md) first.
+chapter, verbatim, when they ask for [plan.md](plan.md) first (`room.py plan --gaps <id>`).
 
 ## In a chapter session
 
