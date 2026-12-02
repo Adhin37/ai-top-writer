@@ -39,8 +39,8 @@ Before each chapter:
    `name` like `{slug}-chNN`, and the brief below as `prompt`.
 
 Then wait: the app continues you each time it ends a turn, and it ends one on every role it waits
-for. A note whose line is not the brief's `CHAPTER N DONE` (or a stop) needs nothing from you: no
-tool call, no text. The closing line is a report, not proof: check `room.py where` before the next
+for. A note with no text is a waiting turn: answer it with no tool call and no text. A note with
+text is news: a `CHAPTER N DONE` line, a stop, or a question, which you answer. The closing line is a report, not proof: check `room.py where` before the next
 chapter. If the session stopped mid-chapter (a limit, an
 error), send it *"continue"* rather than start another; it holds the warm agents.
 
