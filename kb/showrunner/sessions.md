@@ -40,7 +40,7 @@ Before each chapter:
 
 Then wait: the app continues you each time it ends a turn, and it ends one on every role it waits
 for. A note whose line is not the brief's `CHAPTER N DONE` (or a stop) needs nothing from you: no
-tool call, one word. The closing line is a report, not proof: check `room.py where` before the next
+tool call, no text. The closing line is a report, not proof: check `room.py where` before the next
 chapter. If the session stopped mid-chapter (a limit, an
 error), send it *"continue"* rather than start another; it holds the warm agents.
 
@@ -56,7 +56,7 @@ kb/showrunner/sessions.md (§ In a chapter session). {Run {k}: `.test-run` is ar
 and hand-back into {log} as loop.md and its earlier chapters do. Read neither the test-run protocol
 nor the checklist.} Run chapter {N} to its fold; then, {if chapter {N+1} is to be written: its beats
 and approval with the warm planner, and stop before its writer | stop}. While a role is out, end
-your turn on `waiting: <role>` alone. End on one line:
+your turn with no text: say nothing until there is news. End on one line:
 CHAPTER {N} DONE | rounds {r} | click-next {c} | continuity r0 {f} | next: {what room.py where prints}
 ```
 
