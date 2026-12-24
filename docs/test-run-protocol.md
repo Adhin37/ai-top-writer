@@ -14,9 +14,10 @@ No agent reads `docs/`. An agent that has read this file is writing for the meas
 
 - **Nothing under `novels/` is written by the showrunner during a run**: no chapter, bible line,
   state file, plan row or character of frontmatter. Arm the guard first: `touch .test-run`.
-  `tools/guard.py` then refuses the main session's `Write` and `Edit` under `novels/`; deleting the
-  file disarms it. The guard cannot see `Bash`, so no `sed -i`, `>`, `cp` or `mv` into `novels/`
-  either. Copying *out* is fine. The tools that write (`scaffold.py new`, `reading.py`) are the
+  `tools/guard.py` always keeps the main session out of the chapters, bible, plan and state; armed, it
+  refuses everything under `novels/`, `work/` too, and the user's `.hand-edit` does not count. Deleting
+  the file disarms it. It reads `Bash` for `sed -i`, `>`, `cp`, `mv` and scripts, but cannot see a path
+  built at run time, so the rule holds where the guard is blind. Copying *out* is fine. The tools that write (`scaffold.py new`, `reading.py`) are the
   procedure's own steps, and they are allowed.
 - **A chapter is never repaired by hand.** A repaired run measures the human (skilled-writer run
   #4). A broken file under `novels/` is a finding: write it down, and send it back to the role that
@@ -77,8 +78,11 @@ Two exceptions, both logged:
   context holds besides the question (project instructions, a memory index, the harness's git
   status), and which model it says it runs on, without opening a file. A role holding `CLAUDE.md`
   or a memory index is carrying the showrunner's rules; stop and find out why. Then
-  `python3 tools/trace.py <session-id>`: its *injected context* line must show no `mcp` and no
-  `ide_diagnostics` for any role (`disableClaudeAiConnectors` is set in `.claude/settings.json`).
+  `python3 tools/trace.py <session-id>`: its *injected context* line must show no
+  `ide_diagnostics` for any role. In the terminal it shows no `mcp` either (`disableClaudeAiConnectors`, in
+  `.claude/settings.json`). In the desktop app expect about 7k characters of `mcp` a spawn: the app adds its
+  servers itself and does not read that setting from a project. Agents spawned in the session's first seconds,
+  as probes are, can start before the servers connect and show none, so read this line again after chapter 1.
 - **Pre-flight:**
   ```
   git rev-parse --short HEAD                  # the commit
@@ -91,6 +95,9 @@ Two exceptions, both logged:
   ```
 - **The configuration table**: the commit, the session id, the start, the models per role, the
   seed and why, the stop, the novel's slug, and every other variable with its reason.
+- **On the user's own story, three things go to the user before chapter 1**
+  ([kb/showrunner/init.md](../kb/showrunner/init.md)): the premise in one breath, the manner of each
+  person their seed names, and any arc built on one of them.
 - **Name the novel in every command** (`/write 1 <slug>`, `/status <slug>`). With more than one
   novel under `novels/`, a command with no slug asks the user, and an unattended run stalls.
 
@@ -183,7 +190,8 @@ The fixes come after the run is written up, never during it (§2).
 
 ## 10. Checklist
 
-What the run must also report on, beyond this list: [next-run-checklist.md](next-run-checklist.md).
+What the run must also report on, beyond this list: the open items in
+`docs/next-run-checklist.md`, if you keep one (it is gitignored).
 
 ```
 before   [ ] desktop: this session prepares, one fresh run session writes the chapters (`sessions.md`); or terminal CLI, a fresh session; no agent file edited since
@@ -194,7 +202,7 @@ before   [ ] desktop: this session prepares, one fresh run session writes the ch
          [ ] configuration table written, each variable with its reason
          [ ] seed chosen and why logged; answer sheet written
          [ ] .test-run armed
-         [ ] loop roles probed for what they were handed; no mcp or ide_diagnostics injected
+         [ ] loop roles probed for what they were handed; no ide_diagnostics injected; mcp only in the desktop app
 during   [ ] no showrunner write under novels/
          [ ] toolkit frozen (exceptions logged)
          [ ] beat sheets approved as written, or sent back naming the break

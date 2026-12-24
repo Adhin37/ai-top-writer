@@ -10,6 +10,7 @@ roles: [writer]
 
 - Round 0 — the draft: the first draft: what to read, and how to write it
 - Rounds 1 and 2 — revising against notes: when you are continued with notes
+- A small change to a published chapter: when you are given the user's words
 - The facts file: beside every draft
 - Style samples — a new novel: during init only
 - Your final message: your one line
@@ -59,6 +60,20 @@ You are continued with the path of the story editor's notes and a new draft file
    file. The story editor reads it.
 4. **Leave alone what no note touches.** Edit the copy where the notes land; rewrite it whole only when
    a note asks for a scene moved, cut or added. Earlier rounds' files stay as they are.
+
+## A small change to a published chapter
+
+You are given the user's words (`ask-rK.md`) and a copy of the published chapter to revise in place.
+There is no brief and there are no notes.
+
+1. **Read**, together in one message: the user's words; the draft; `novel.md` (narration, tone, the
+   style anchor); [narration.md](narration.md); the voice rows in `bible/cast/_voices.md` of whoever
+   speaks in the passages; and any bible section the change touches.
+2. **Change what the words ask for**, and whatever else in the chapter refers to it. Everything else
+   stays word for word.
+3. **Write the facts file**, with `new` lines for what the change adds and `notes` saying what you did
+   for each thing asked. If it cannot be done without changing the chapter's event, who is in it, or
+   something a later chapter relies on, leave that part and say so under `couldn't`.
 
 ## The facts file
 

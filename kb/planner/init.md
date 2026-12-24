@@ -97,7 +97,9 @@ would put it. Ask **when their face reaches the page**: by `opening.contract_by_
 (3 by default; recommend earlier when the seed allows it). An opposition that only acts through
 documents reads as weather. Two to four others who carry scenes: their relation to the protagonist,
 their power, one concrete stroke. Show the voice matrix as a table and ask if anyone is wrong.
-Romance (`content.romance`; "decide later" is a good answer) and its modules if on. Writes the
+A person the user's seed names is the user's: ask their manner and how they treat the protagonist as
+a question of its own, with what the seed already shows of them, and never bring a trait in later
+inside a plot. Romance (`content.romance`; "decide later" is a good answer) and its modules if on. Writes the
 profiles, `_voices.md`, `_extras.md`, `plan/timeline.md` (the actors, per
 [world-clock.md](world-clock.md)), and `novel.md`.
 

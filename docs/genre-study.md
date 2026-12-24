@@ -190,7 +190,7 @@ You edit the knowledge bases for the accepted rows only.
 
 **Read first:**
 - the study document;
-- `docs/roadmap/03-knowledge-bases.md`, *the doc template*: the idea in a few sentences, then
+- `docs/knowledge-bases.md`, *the doc template*: the idea in a few sentences, then
   `## Examples`, with the working version beside the flat one;
 - each doc you will touch.
 

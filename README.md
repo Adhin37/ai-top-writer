@@ -7,8 +7,7 @@ revises against.
 
 It is the rebuild of [skilled-writer](https://github.com/Adhin37/skilled-writer), whose sixth
 benchmark run shipped five chapters with zero defects from every instrument and an opening chapter
-its user could not follow. Why the rebuild, and what it keeps:
-[docs/roadmap/00-diagnosis.md](docs/roadmap/00-diagnosis.md).
+its user could not follow. What it keeps from there: [docs/lessons.md](docs/lessons.md).
 
 ## The idea in one picture
 
@@ -40,9 +39,7 @@ with a different questionnaire from the beta reader's, so the room cannot tune i
 Rebuild in progress. The whole loop is built and has run: benchmark run #7 scored **4.5 / 5 from
 three blind judges**, against 3.5 for skilled-writer's run #6, and one test novel is 23 chapters long.
 The agents' instructions were since rewritten for Claude Opus 5.6 and Sonnet 5.6
-([plan 14](docs/roadmap/14-instruction-rewrite.md)); no chapter has been written with them yet. What is
-built, and whether a run has shown it working: the *Features* table in
-[docs/roadmap/README.md](docs/roadmap/README.md), which also says what comes next.
+and have written one new novel's setup and first three chapters.
 
 ## Using it
 
@@ -191,8 +188,8 @@ tools/             the loop's tools: one call per loop step (room.py), the scaff
                    the path guard, hand-backs, the wire-format checker, cost traces, benchmarks,
                    cleanup, session handoffs
 tests/             python3 -m unittest discover tests
-docs/              for people only (no agent reads it): roadmap, architecture, novel format,
-                   lessons, run history, experiments
+docs/              for people only (no agent reads it): architecture, novel format,
+                   knowledge-base format, lessons
 novels/            the books (gitignored), and _template/, which /new copies
 reading/, bench/   the reader's folders, one per novel, and experiment arms (gitignored;
                    tools/clean.py says which novel each belongs to)

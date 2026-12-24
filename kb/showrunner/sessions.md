@@ -10,6 +10,7 @@ roles: [showrunner]
 work has to run in another one:
 
 - the user asks for a separate session, or for one session a chapter;
+- chapter 1 is asked for in the session that ran `/new` ([init.md](init.md), step 5);
 - a test run follows changes to `.claude/agents/`, which a session loads when it starts.
 
 A role is never a session. The room's roles are subagents, which load only their own knowledge base;

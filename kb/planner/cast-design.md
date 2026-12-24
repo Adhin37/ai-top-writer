@@ -135,6 +135,9 @@ wants          the pressure even on every deck, as it was set ninety years ago
 no concept of  a person: it counts breaths, not who is breathing them
 ```
 
+The answers also say how it treats a person: what nobody can take from it, it does not guard. A being
+with no equal has no pride for a mortal to prick.
+
 Its want is legible and not sympathetic: the reader understands it and does not agree. If it will
 narrate, `novel.md` lists it as a viewpoint, and its blind spots become the prose's.
 
@@ -153,7 +156,9 @@ narrate, `novel.md` lists it as a viewpoint, and its blind spots become the pros
 
 Test it: would the name fit a character in another book? If yes, draw again from the world. Ask
 who gives names here and what a name tells a neighbour. The first name that comes to mind is the
-one every other planner draws too.
+one every other planner draws too. So where people carry real-world names, take them from
+`work/init/names.txt`, a random draw made for this novel, by the person's age and family; and give the
+user three full names to choose from for the protagonist.
 
 ### How a character moves
 

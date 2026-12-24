@@ -64,7 +64,8 @@ Write `novels/<slug>/work/chNNNN/beats.md` per [beat-sheet.md](beat-sheet.md), f
 - the chapter's row in `plan/chapters.md`. **Keep its event** unless the ledger cannot be served
   without changing it, and then say so in a `changed` line;
 - the ledger rows due this chapter, and the Pressure trail: this chapter's `pressure` line takes each
-  row one step on. A `Pressure:` flag in the dispatch is what this chapter must answer;
+  row one step on. A `Pressure:` flag in the dispatch is what this chapter must answer, and a row
+  it lists as landed in part goes in `learns` or `faces` when a scene here can carry the missing half;
 - the reader's notes and the last notes file's *For the planner* lines, when the showrunner gives
   their paths: what the reader believes, what confused them, what later chapters must carry;
 - the bible sections the chapter touches;
@@ -97,7 +98,8 @@ showrunner gives you the novel's path and the seed, then continues you with each
 Extend the plan so that ten to fifteen rows lie ahead of the last accepted chapter: the next
 rows of `plan/chapters.md`, per [arcs-and-chapters.md](arcs-and-chapters.md), and the next arc in
 `plan/arcs.md` first if the current one is nearly spent. If the showrunner gives a direction from
-the user, follow it, and say in a `changed` line which planned rows it overturned.
+the user, follow it, and say in a `changed` line which planned rows it overturned. When it removes a
+plot, also remove what was invented to serve that plot: a trait in a cast file, a voice row, a beat.
 
 Then extend the ledger to the new rows and check that the plan can pay it. The showrunner gives you
 the debt that `tools/status.py --debt` found: reschedule each row owed past its chapter (`moved to chN

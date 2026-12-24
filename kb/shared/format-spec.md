@@ -19,6 +19,8 @@ below.
 | free indirect | unmarked | the default for interiority: the narration takes on the character's words and attitude without marks |
 
 The marks come from `novel.md` → `channels:`. An apostrophe inside a word is not a thought mark.
+Italics are not a channel: stress comes from the sentence. The one exception is a word the novel's
+lexicon itself writes in italics, such as a spell's.
 
 ## Viewpoint and tense
 

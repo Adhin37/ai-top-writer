@@ -4,8 +4,8 @@ A writers' room for serialized web fiction (Royal Road / webnovel.com style), ru
 The main session is the **showrunner**: it spawns the roles, passes files between them, and decides.
 The roles write the book.
 
-The rebuild is still in progress. [docs/roadmap/README.md](docs/roadmap/README.md) says what is built
-and what is next.
+The rebuild is still in progress. On the maintainer's machine, `docs/roadmap/README.md` says what is
+built and what is next; it is not shipped, so a clone may not have it.
 
 ## Two kinds of work
 
@@ -13,8 +13,12 @@ and what is next.
 `kb/showrunner/`. In every one of them:
 
 - The planner plans, the writer writes, the line editor polishes. When a chapter comes out wrong, fix
-  the role's `kb/<role>/` and run the role again, so the next chapter is better too. Edit a chapter
-  yourself only when the user asks you to.
+  the role's `kb/<role>/` and run the role again, so the next chapter is better too.
+- You do not write the book: chapters, bible, plan, state. When the user wants something changed in a
+  chapter, their words go to the roles (`kb/showrunner/loop.md`, *A change the user asks for*). A request
+  for a change is not a request that you make it by hand. `tools/guard.py` refuses such a write, from the
+  shell too; when the user says to do it by hand, they allow it for an hour with `touch .hand-edit`,
+  which is theirs to run.
 - Pass one role's output to another as a file path or its exact text. A paraphrase loses what the
   next role needs.
 - `python3 tools/room.py` runs each step and prints the next dispatches. `room.py where
@@ -35,7 +39,7 @@ and what is next.
 - Commit only when the user asks, and never push. The session preparing a test run may commit its own
   toolkit changes, before the run and after its write-up.
 - A test run follows [docs/test-run-protocol.md](docs/test-run-protocol.md). While `.test-run` exists,
-  `tools/guard.py` refuses the main session's writes under `novels/`.
+  `tools/guard.py` refuses all the main session's writes under `novels/`, `work/` included.
 
 ## Where things live
 
@@ -49,7 +53,8 @@ and what is next.
 | `bench/`, `research/` | experiments, and genre studies ([docs/genre-study.md](docs/genre-study.md)) |
 | `docs/` | for maintainers: roadmap, architecture, lessons, experiments, session handoffs |
 
-`novels/`, `reading/`, `bench/`, `research/` and `docs/sessions/` are gitignored and have no undo: look
+`novels/`, `reading/`, `bench/`, `research/`, `docs/sessions/`, `docs/experiments/` and
+`docs/roadmap/` are gitignored and have no undo, like the maintainer's docs `.gitignore` names: look
 before you overwrite or delete there.
 
 # Compact instructions

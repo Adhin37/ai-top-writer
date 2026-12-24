@@ -34,6 +34,10 @@ sheet silent` when you took the recommendation because the sheet says nothing. N
 sheet once init has started. In round 6, read the premise's paragraph once, then write the
 say-back from memory in your own words.
 
+When the seed is the user's own story, three answers are theirs even in a test run: the premise's
+*In one breath*, the manner of each person the seed names, and any later arc built on one of them. Show
+them those and wait; `rec` is not an answer to them.
+
 ## 1. Scaffold
 
 Choose a slug from the seed: two or three words, permanent (the title can change; the slug
@@ -98,8 +102,8 @@ A defect from the first two goes back to `planner-init` with the check's lines, 
 *"Check: <lines>. Fix them."* Run the check again after. A warn is yours to decide: send it back or
 log why it stands.
 
-A `names` warn from `scaffold.py check` is a name word another novel beside this one already
-uses. Every planner is a fresh spawn of one model, and its first draw is the same each time. Send
+A `names` warn from `scaffold.py check` is a surname a canon page already uses, or a name word another
+novel beside this one uses. Every planner is a fresh spawn of one model, and its first draw is the same each time. Send
 it back to `planner-init` unless the user chose the name.
 
 A `leak` from `kb_check` is a name this novel shares with a knowledge-base example, and a role can
@@ -110,4 +114,9 @@ novel may be one the user chose.
 
 The title and the two titles not chosen; the blurb; the premise's *In one breath*; the
 protagonist and the antagonist in a line each, and the chapter where the antagonist's face reaches
-the page; the first rows' titles; the modules switched on; then: *"`/write` starts chapter 1."*
+the page; the first rows' titles; the modules switched on; then: *"Open a new chat and type `/write`
+to start chapter 1."*
+
+A new chat, because this one now holds the whole interview and every later turn would read it again.
+The files hold all that chapter 1 needs. If the user asks for chapter 1 here, start it in its own
+session ([sessions.md](sessions.md)), unless they say to stay.

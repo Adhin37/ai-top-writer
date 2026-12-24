@@ -66,9 +66,15 @@ The slip on the table between them. The question: will she take the job nobody c
   in free indirect: grades are set once a year, no appeal"* names no one, and a rule nobody carries
   is the paragraph a reader skims. *"P3 — the clerk reads the thirty-day rule off the form"* names
   the clerk.
+- **Every beat obeys the world.** Read the beats once against the central rule in `bible/world.md` and,
+  in fan fiction, the dates and ages in `bible/canon.md`: a beat that needs the rule to bend, or two
+  events on the wrong days, is found here and not by the continuity editor.
 - **Every scene turns**: something is different at its end. A scene that only delivers information
   is a bridge — make it a paragraph of summary, or give it a turn.
-- **`feel` is an experience**, not a theme: "the floor dropping", not "injustice is explored".
+- **`feel` is an experience**, not a theme: "the floor dropping", not "injustice is explored". It
+  starts from what has just happened to the lead: a scene that opens on a loss gives the loss its
+  moment before the talk moves on, and each person in it treats her as they would treat someone it
+  has just happened to.
 - **`pressure` names the lead's move as a deed on the page**, and it is bigger or costs more than
   her last step in the ledger's L1 trail. `held` is a cool chapter's, never two running. The
   clock comes nearer or holds; a line that pushes it later spends the reader's patience, so it

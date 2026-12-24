@@ -15,6 +15,7 @@ roles: [showrunner]
 - 4. Judge the round — story editor: with the reader and the continuity editor back
 - 5. Polish — line editor: after ACCEPT
 - 6. After the chapter — clerk, then the fold: on `POLISHED`
+- A change the user asks for: their notes on a chapter that is already accepted
 - Canon lookups (fan fiction): a hand-back ends on `gap canon` lines
 - Pause at a chapter boundary: a `PAUSE` line, or the 5-hour window past 80%
 - 7. Report to the user: what to tell the user per chapter
@@ -32,7 +33,8 @@ and prints the next dispatches, filled in:
 ```
 
 - Send each text as printed, and all of one step's dispatches in one message. Then wait for the
-  hand-backs; there is nothing to check meanwhile.
+  hand-backs; there is nothing to check meanwhile. A message sent to a role that is still working
+  cancels the writes it has queued, so hold it until the role hands back.
 - Every role but the beta reader ends on one status line, and its first words say which step is next:
   `PLANNER DONE`, `DRAFT READY`, `CONTINUITY READY`, `NOTES READY`, `POLISHED`, `CLERK DONE`. When one
   does not parse, `python3 tools/wire.py status "<line>"` says why.
@@ -70,6 +72,16 @@ range of the sheet's header. Read that header, and approve the sheet **as writte
   decision).
 
 Then send it back saying which.
+
+**Chapter 1 waits for the user.** A premise or a person the user would have refused is cheap to change
+here, and costs a new chapter later. Before the writer starts, show them, in your own plain words:
+
+- the premise's *In one breath* (`bible/premise.md`);
+- what happens in the chapter, scene by scene, a line each, and how it ends;
+- how each person in it behaves, a line each, and any joke or side effect the chapter leans on.
+
+Ask what they would change, and wait. Their words go to the planner verbatim, then `approve` again. In
+a test run, do this only when the seed is the user's own.
 
 ## 2. Draft — writer
 
@@ -120,6 +132,49 @@ sent it (N+1 is not in the run), use `--cold`.
   notes replace the running ones.
 
 Then the next chapter of the `/write` count, from step 1.
+
+## A change the user asks for
+
+The user has read an accepted chapter N and wants something different. Their words go to the roles,
+**verbatim**; you add only paths. Several notes in one message are one change: send them together. If
+more notes seem to be coming, ask for the rest first, since every change is a pass of its own.
+
+### Small: the light path
+
+For wording, a joke, a line's tone, how something looks, a beat given more room: the chapter's event,
+what it owes the reader, who is in it and what later chapters rely on all stay. No planner and no story
+editor, about a third of the full path's cost.
+
+1. `python3 tools/room.py change novels/{slug} N --direction "<the user's words>"`. It copies the
+   chapter to the next round's draft and prints the **writer**.
+2. `room.py round`, `judge` and `clerk` as in steps 3 to 6. They know the round is a small change:
+   `judge` sends the continuity editor's findings to the writer, then prints the **line-editor**.
+3. Go over to the full path if the writer's facts file says the change could not be made this way, or
+   the reader was lost in a changed passage.
+
+### Larger: the full path
+
+For a different event, a person who behaves differently, a rule changed, a scene added or cut. K is
+the chapter's next round number.
+
+1. **planner**, described `planner-chNN`: *"Novel: novels/{slug}. Task: beats for chapter N, corrected
+   after the user read the published chapter (<its path>). The user's words, verbatim: <words>. Also hold
+   the sheet to the user's seed: <the seed, verbatim>. Correct the bible lines the change touches. Mark in
+   the sheet what to REDO and what STANDS, and what later chapters rely on."*
+2. `python3 tools/room.py approve novels/{slug} N`, and copy the chapter to `work/chNNNN/draft-rK.md`.
+3. **writer**, `writer-chNN`: *"Novel: novels/{slug}. Chapter N, a revision the user asked for. Brief:
+   <the brief>. Revise <draft-rK.md> in place: it is a copy of the published chapter. Write your facts to
+   <facts-rK.md>. There is no notes file; the user's words are the note, verbatim: <words>."*
+4. Steps 3 to 6 as usual, with round K. Add the user's words to the **story-editor**'s dispatch: the draft
+   must answer them. When later chapters exist, ask the **continuity-editor** to check the draft against
+   them too, and tell the **clerk** this is a correction: it corrects chapter N's own block and lines in
+   place, and leaves the later chapters' as they are.
+5. Finish as below.
+
+### After either
+
+Tell the user what changed, quoting the new lines they asked about, and what the reader said of them.
+When the note shows something the room should have caught, fix that role's `kb/<role>/` as well.
 
 ## Canon lookups (fan fiction)
 

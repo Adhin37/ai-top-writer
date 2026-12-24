@@ -94,7 +94,8 @@ def click_next(nov, n, reading_root):
 
 
 def debt(nov):
-    """Lines: what the ledger owes against what the plan can deliver."""
+    """Lines: what the ledger owes against what the plan can deliver. A row that landed in part is
+    `half`, not `overdue`: the next beat sheet is given what is missing, and nothing stops."""
     last = nov.last_chapter
     planned = [first_int(r.first()) for r in nov.plan_rows() if first_int(r.first())]
     horizon = max(planned or [last])
@@ -108,7 +109,9 @@ def debt(nov):
             cell = r.get(DUE_COLS[kind]).strip()
             due = row_due(r, DUE_COLS[kind])
             what = clip(describe(kind, r), None)   # whole: the planner gets them verbatim
-            if due is not None and due <= last:
+            if due is not None and due <= last and status.lower().startswith("partly"):
+                out.append("half     %s due ch %d, %s: %s" % (rid, due, clip(status, None), what))
+            elif due is not None and due <= last:
                 out.append("overdue  %s due ch %d, %s: %s" % (rid, due, clip(status, None), what))
             elif due is not None and due > horizon:
                 out.append("beyond   %s due ch %d, past the last planned row (ch %d): %s"

@@ -77,7 +77,10 @@ as a rule.
     leaving the agent unguarded. A guard fails open on a payload it cannot parse; one that blocks on
     its own bug stops the session.
 18. **Path guards do not cover `Bash`.** A `cat` is not judged by a `Read` hook. The only real wall
-    is not giving the tool.
+    is not giving the tool. Where the tool must stay, reading the command text catches a slip: the main
+    session rewrote parts of a chapter through Python scripts, against a rule in `CLAUDE.md` it had in
+    context, and a hook on `Write` and `Edit` alone would have seen none of it. Check such a detector by
+    replaying real transcripts through it, for what it misses and for what it wrongly refuses.
 19. **The scratchpad is turn-scoped.** It was emptied mid-session once, taking measurement files
     with it. Anything a run needs goes in `docs/experiments/` or `bench/`.
 20. **`novels/` has no undo.** It is gitignored by design and the user does not want snapshot
@@ -168,7 +171,7 @@ as a rule.
     Vane), because every planner is a fresh spawn of one model. Run #7's unanimous 4.5 came from
     three copies of Opus 5. Agreement between copies is one vote. The judge panel now has two models
     ([test-run-protocol.md](test-run-protocol.md) §7), and `scaffold.py check` warns on a name another
-    novel uses ([experiment](experiments/2026-10-04-multiagent-paper.md)).
+    novel uses.
 
 ## About the harness and the toolkit's own tests
 
@@ -195,7 +198,7 @@ as a rule.
     costs 2× input, a 5-minute one 1.25×. Run #7's subagents wrote $19.2 of cache and lost $3.5 to
     expiries: the hour would cost ~$11.5 more to save $3.5. Shorten the wait instead: the writer's
     expiries came from rounds of 5.5–6.4 min against a 5-minute cache, and the continuity editor
-    set that pace. Run #8 agreed: $2.69 of agent expiries against ~$11 for the hour ([audit](experiments/2026-10-04-optimisation.md#post-07-audit-cheaper-and-faster-chapters-2026-10-06)).
+    set that pace. Run #8 agreed: $2.69 of agent expiries against ~$11 for the hour.
 39. **An editor's linter reaches agents through their edits, and its ignore file may not hold.** The
     VS Code extension runs markdownlint on files open in the editor, and Claude Code hands an agent
     the diagnostics after an Edit, not after a Write. The extension did not honour

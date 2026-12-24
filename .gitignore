@@ -20,9 +20,26 @@ research/*
 # The test-run marker arms tools/guard.py for the main session.
 .test-run
 
+# The user's leave for the main session to edit a book by hand, for an hour (tools/guard.py).
+.hand-edit
+
+# The maintainer's plans and development diary: what is built, what is next, past runs.
+docs/roadmap/
+docs/next-run-checklist.md
+docs/history.md
+docs/kb-mapping.md
+
+# The maintainer's own skills, for another project.
+.claude/skills/chrome-debug/
+.claude/skills/xephyr-use/
+
 # Session handoffs and the usage reading: one machine's working state, full of agent prompts.
 docs/sessions/*
 !docs/sessions/.markdownlint.json
+
+# Run logs and experiment write-ups: the user's words, story plans, agent hand-backs, machine paths.
+docs/experiments/*
+!docs/experiments/.markdownlint.json
 
 __pycache__/
 *.pyc

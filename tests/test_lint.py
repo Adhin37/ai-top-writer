@@ -129,6 +129,23 @@ class ReportTest(unittest.TestCase):
             self.assertIn("1) Nessa Vane, Tam Orrin", buf.getvalue())
 
 
+class LexiconItalicsTest(unittest.TestCase):
+    def test_words_the_lexicon_italicises_are_not_markup(self):
+        from lib.textstats import Chapter, DEFAULT_CHANNELS
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "c.md")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("---\nnumber: 1\n---\n\n\"*Vael!*\" she said, and he *ran*.\n")
+            ch = Chapter(path, channels=DEFAULT_CHANNELS)
+            for allowed, expected in (((), "*Vael!*"), (("vael",), "*ran*")):
+                rep = lint.Report()
+                lint.check_channels(ch, rep, italics=allowed)
+                hits = [l for l in rep.lines() if "italics" in l]
+                self.assertEqual(len(hits), 1, hits)
+                self.assertIn(expected, hits[0])
+
+
 if __name__ == "__main__":
     unittest.main()
 

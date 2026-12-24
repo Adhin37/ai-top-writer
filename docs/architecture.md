@@ -5,7 +5,6 @@ chapter, a reader who knows nothing but the page reads it, and editors turn the 
 into notes the writer revises against. The main Claude Code session is the **showrunner**: it runs
 the loop and writes no prose.
 
-Why the design is this shape, with evidence: [roadmap/00-diagnosis.md](roadmap/00-diagnosis.md).
 What carries over from skilled-writer: [lessons.md](lessons.md).
 
 ## Principles
@@ -33,7 +32,7 @@ What carries over from skilled-writer: [lessons.md](lessons.md).
    ship gates and each was gamed within a few chapters. Tools report; judgement decides.
 8. **Quality first.** Opus where the judgement or the prose is the product, Sonnet elsewhere, both at
    `medium` effort, the vendor's starting point for the 5.6 models. Raise a role only on evidence that
-   it misses things ([roadmap/14](roadmap/14-instruction-rewrite.md)).
+   it misses things.
 
 ## Roles
 
@@ -84,7 +83,7 @@ the status lines (`tools/wire.py` parses them) and never carries content between
 costs the showrunner one turn, and every turn re-reads its whole context (plan 06b).
 
 Not wire: the prose, the beta reader's report and memory (the measurement), the judge's answers,
-and anything for the user. [roadmap/01b](roadmap/01b-wire-format.md) says why.
+and anything for the user.
 
 **Why a fresh beta reader each round:** a reader who has read round 0 knows what round 1 is trying
 to say. The *notes* that become the reader's memory come only from the reader of the accepted
@@ -106,7 +105,15 @@ kept.
 **Why the line editor runs once, after ACCEPT:** polishing a draft that is about to be rewritten is
 wasted work, and a committee that polishes every round sands the voice off.
 
-**Sessions.** `/write n` runs its chapters one after another in the session the user talks to; the
+**A change the user asks for** goes to the roles, never to the showrunner's own hand. A small one takes the
+light path (`room.py change`: writer, reader, continuity editor, line editor, clerk); one that alters the
+event, a person or a rule takes the full path, planner and story editor included. The file `ask-rK.md`
+marks a light round. Chapter 1's plan is shown to the user before its draft, because a premise they would
+refuse is cheapest to change there.
+
+**Sessions.** Chapter 1 starts in a new session, not the one that ran `/new`: in run #13 it cost the
+showrunner $3.46 on top of the interview's context, against $1.17 for chapter 2 after a compaction.
+`/write n` runs its chapters one after another in the session the user talks to; the
 files hold the state, so a compaction loses nothing `room.py where` cannot say. A separate session is
 for when the user asks for one, or when an agent file changed
 ([kb/showrunner/sessions.md](../kb/showrunner/sessions.md)). Run #12 tried one session a chapter under
@@ -153,7 +160,7 @@ wire format, the state format, the canon dossier's format) sit in `kb/shared/` a
 index that uses them.
 
 Plan 03 distilled skilled-writer's 44 skills and 119 cards (~160k words) into 51 docs (~26k
-words; ~33k with the prompts and indexes), mapped skill by skill in [kb-mapping.md](kb-mapping.md):
+words; ~33k with the prompts and indexes):
 - craft docs follow one template: the idea in three sentences, worked examples with invented nouns
   (the version that works beside a flat one), and when to break it;
 - critics' docs are catalogues of patterns, each with the note or finding it becomes;
@@ -171,7 +178,7 @@ Plan 03 checked the transcripts of plans 01–02: every one of 111 spawns read i
 and the working roles read their `index.md` in 37 of 41. So the prompt stays out of the agent body
 and is not preloaded.
 
-What goes in a doc and how it is written: [roadmap/03-knowledge-bases.md](roadmap/03-knowledge-bases.md).
+What goes in a doc and how it is written: [knowledge-bases.md](knowledge-bases.md).
 
 ## Isolation
 
@@ -191,7 +198,7 @@ in `tools/guard.py`.
 | continuity editor | everything except `reading/`, `bench/`, `docs/`, `kb/beta-reader/`, `kb/judge/` | `novels/*/work/**` |
 | clerk | everything except `bench/`, `docs/`, `kb/judge/` | `novels/*/{state,plan,work}/**`, `reading/**` |
 | canon researcher | everything except `reading/`, `bench/`, `docs/`, the critics' and judge's `kb/` folders | `novels/*/bible/canon.md`, `novels/*/work/canon/**`; its shell runs `tools/canon_fetch.py` and `tools/scaffold.py` only |
-| main session | everything | everything — except `novels/**` while a `.test-run` file exists |
+| main session | everything | everything except the book: `novels/*/{novel.md,chapters,bible,plan,state}/**` and `reading/*/shelf/**`. The user lifts that for an hour with `touch .hand-edit`. While a `.test-run` file exists, nothing under `novels/**`, and `.hand-edit` does not count. Its shell commands are read for the usual ways of writing a file; the project's tools pass |
 | any other agent | not judged (fails open) | not judged |
 
 Searches (`Grep`, `Glob`) by the beta reader and the judge must name a path inside their area; an
@@ -225,7 +232,7 @@ name. `python3 tools/<name>.py --help` prints each one's usage.
 |---|---|
 | `tools/room.py` | the loop's deterministic steps, one call each, printing the next dispatches (with the last continuity block's line range, and a section map of each long bible file) |
 | `tools/brief.py` | the writer's brief, built by `room.py approve`: the beat sheet and the part of the novel it names (speakers' rows and profiles, a profile's older history and the walk-ons the sheet does not name left out by line range or name, named and matched bible sections, the last continuity block, the previous chapter's final scene), each part tagged with its source |
-| `tools/scaffold.py` | a new novel from `novels/_template/`, and the check that init filled it |
+| `tools/scaffold.py` | a new novel from `novels/_template/`, a random draw of real names for it (`tools/data/names/`), and the check that init filled it, invented surnames against the saved canon pages included |
 | `tools/status.py` | where a novel stands; the ledger's debt against the plan |
 | `tools/export_prose.py` | prose-only exports |
 | `tools/reading.py` | the reader's shelf and each round's view of it |
@@ -253,4 +260,4 @@ name. `python3 tools/<name>.py --help` prints each one's usage.
 |---|---|---|
 | `reading/<id>/` | one novel's reading: `shelf/`, each round's `chNN-rK/`, `fresh-chNN/` — prose-only exports, the beta reader's reports and notes. `<id>` is neutral: `r` + first 6 hex of sha1(slug), from `tools/export_prose.py --print-id`; `tools/clean.py` maps it back. Outside `novels/` on purpose: the reader's path must not name the novel, and a writer grepping its novel must not hit the reader's reports | ignored |
 | `bench/<experiment>/` | experiment arms: `originals/`, `blind/` (what the judge sees), `key.md` (never judged; names the novel as `novels/<slug>/`, which `tools/clean.py` reads) | ignored |
-| `docs/experiments/` | write-ups of experiments and benchmark runs | committed |
+| `docs/experiments/` | write-ups of experiments and benchmark runs | gitignored: they quote the user |

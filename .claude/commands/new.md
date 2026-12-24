@@ -8,4 +8,4 @@ Start a new novel by following `kb/showrunner/init.md`.
 The seed is the user's own words: `$ARGUMENTS`. If that is empty, ask for the story in a few sentences
 (who it follows, what goes wrong, what makes it different) and use the answer.
 
-The command ends with the setup report. Chapter 1 is `/write`'s.
+The command ends with the setup report. Chapter 1 is `/write`'s, in a new chat.

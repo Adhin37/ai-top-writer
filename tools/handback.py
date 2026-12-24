@@ -133,8 +133,14 @@ def main(argv=None):
         return 1
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     if args.append:
+        entry = log_entry(args.agent_id, description(path), text)
+        if os.path.isfile(args.out):
+            with open(args.out, encoding="utf-8") as fh:
+                if entry in fh.read():
+                    print("%s: this hand-back is already in %s" % (args.agent_id, args.out))
+                    return 0
         with open(args.out, "a", encoding="utf-8") as fh:
-            fh.write(log_entry(args.agent_id, description(path), text))
+            fh.write(entry)
     else:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(text if text.endswith("\n") else text + "\n")

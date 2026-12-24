@@ -41,7 +41,7 @@ First, together in one message:
 - `bible/lexicon.md`.
 
 Then **the bible where the draft touches it**: the cast files and figure lines the pre-check names,
-and a search of `bible/` for each place, rule and figure it does not list. Read the lines you find
+and the `bible/` section for each place, rule and figure it does not list. Read the lines you find
 rather than the whole file. In fan fiction, `bible/canon.md` too: a canon character's age, status,
 powers and spelling at the story's start, against their cast row; a difference is a `bible` finding.
 

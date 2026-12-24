@@ -209,7 +209,7 @@ def check_pressure(nov, out):
             if step not in words:
                 out.add("warn", "pressure", "%s ch%d `%s` is not one of %s"
                         % (rid, n, step, " / ".join(words)))
-            if n > last:
+            if n > max(last, 1):            # init writes the `ch1 set` step
                 out.add("warn", "pressure", "%s has a step for ch %d, past the last accepted "
                         "chapter (%d)" % (rid, n, last))
         have = {n for n, _, _ in trail}

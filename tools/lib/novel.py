@@ -276,6 +276,11 @@ class Novel(object):
         sec = mdio.section(self.text("bible", "lexicon.md"), "banned words")
         return re.findall(r"`([^`]+)`", sec)
 
+    def lexicon_italics(self):
+        """The words the lexicon sets in italics (`*Fus Ro Dah*`), lower case."""
+        spans = re.findall(r"(?<!\*)\*(?!\s)([^*\n]+)(?<!\s)\*(?!\*)", self.text("bible", "lexicon.md"))
+        return {w.lower() for s in spans for w in re.findall(r"[^\W\d_]+", s)}
+
     def number_style(self):
         """The lexicon's `Numbers:` line, or ''."""
         m = re.search(r"^\s*[-*]\s*Numbers:\s*(.+(?:\n\s{2,}\S.*)*)",

@@ -673,6 +673,67 @@ class RoomTest(unittest.TestCase):
 
     # ------------------------------------------------------------ where
 
+    # ------------------------------------------------------------ change
+
+    def change_ready(self, findings="none\n"):
+        self.clerk_ready(100)
+        self.fx.write("work/ch0002/draft-r1.md", DRAFT)
+        code, out = self.run_room("change", self.novel, "2", "--direction", "Say table, not felt.")
+        self.assertEqual(code, 0, out)
+        self.fx.write("work/ch0002/facts-r2.md", "# Facts\n")
+        code, _ = self.run_room("round", self.novel, "2", "2")
+        self.assertEqual(code, 0)
+        self.fx.write("work/ch0002/continuity-r2.md", "# Continuity\nlint     x\nchecked  y\n"
+                      + findings)
+        self.agent("b2", REPORT, "beta-reader ch02 r2")
+        return out
+
+    def test_change_copies_the_chapter_and_files_the_users_words(self):
+        out = self.change_ready()
+        page = read(self.fx.path("chapters", "0002-the-bar.md"))
+        self.assertEqual(read(self.fx.path("work", "ch0002", "draft-r2.md")), page)
+        self.assertIn("Say table, not felt.", read(self.fx.path("work", "ch0002", "ask-r2.md")))
+        self.assertIn('@ spawn writer as "writer-ch02"', out)
+        self.assertIn("room.py round novels/long-ebb 2 2", out)
+
+    def test_change_needs_the_users_words_and_a_published_chapter(self):
+        self.assertIn("no published chapter",
+                      self.run_room("change", self.novel, "2", "--direction", "x")[1])
+        self.clerk_ready(100)
+        self.assertIn("needs --direction", self.run_room("change", self.novel, "2")[1])
+
+    def test_a_change_round_spawns_a_fresh_continuity_editor_with_the_later_chapters(self):
+        self.change_ready()
+        self.fx.chapter(3, title="Late", slug="late")
+        out = self.run_room("round", self.novel, "2", "2", "--force")[1]
+        self.assertIn('@ spawn continuity-editor as "continuity-ch02"', out)
+        self.assertIn("novels/long-ebb/chapters/0003-late.md", out)
+
+    def test_a_change_is_judged_without_the_story_editor(self):
+        self.change_ready()
+        code, out = self.run_room("judge", self.novel, "2", "2", "b2")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("story-editor", out)
+        self.assertIn('@ spawn line-editor as "line-editor ch02"', out)
+        self.assertIn("ask-r2.md", out)
+        self.assertFalse(os.path.exists(self.fx.path("work", "ch0002", "draft-r3.md")))
+
+    def test_a_changes_fact_findings_go_to_the_writer_first(self):
+        self.change_ready('F1 state   "her left palm" | C0001 has: "both palms" | bound\n')
+        out = self.run_room("judge", self.novel, "2", "2", "b2")[1]
+        self.assertIn("Correct F1 in", out)
+        self.assertLess(out.index("@ continue writer-ch02"), out.index("@ spawn line-editor"))
+
+    def test_a_changes_clerk_is_told_it_is_a_correction(self):
+        self.change_ready()
+        folder = os.path.join(self.root, "reading", self.id, "ch02-r2")
+        with open(os.path.join(folder, "notes.md"), "w", encoding="utf-8") as fh:
+            fh.write("notes\n")
+        code, out = self.run_room("clerk", self.novel, "2", "2")
+        self.assertEqual(code, 0, out)
+        self.assertIn("Correction: the chapter was changed", out)
+        self.assertIn("fold novels/long-ebb 2 --cold", out)
+
     def test_where_follows_the_files(self):
         w = lambda: room.where(self.fx.root, self.root)[1]  # noqa: E731
         self.assertTrue(w().startswith("step 1: no beat sheet"))

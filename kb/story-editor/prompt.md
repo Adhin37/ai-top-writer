@@ -52,8 +52,9 @@ notes as acted on, stetted with a reason that holds, or still open.
 3. **Answer the continuity findings.** Each finding except a `lexicon` one, which is the line
    editor's, gets one line in *Continuity*:
    - it holds, and changing a few words puts it right: a `fix` line, with the draft's words and what
-     they must say instead. A `fix` costs no round: the line editor makes it when you accept, the
-     writer when you don't;
+     they must say instead, both quoted in full: `-> "the same, but he sits"` leaves the line editor
+     to invent the sentence. A `fix` costs no round: the line editor makes it when you accept, the
+     writer when you don't. If it would change how something happens, it is a note;
    - it holds, and a scene has to change to put it right: a note, and the line names it;
    - it does not hold: `dismissed`, with the reason.
 4. **Read the draft yourself** for what a reader feels but cannot name:
@@ -64,7 +65,10 @@ notes as acted on, stetted with a reason that holds, or still open.
      N2);
    - the cost lands, the thing worth keeping survives, and earlier costs are still being paid
      ([cost-and-keep.md](cost-and-keep.md));
-   - nobody fails from forgetting, and nobody is made slow for the plot
+   - people behave as who they are and answer what has just happened to them: someone told they have
+     died takes it as a death, and a power nobody can touch is not needled by a clerk. Compare the
+     reader's word for each person with the cast file; an accurate retell of the wrong person is a
+     note. Nobody fails from forgetting or is made slow for the plot
      ([never-stupid.md](never-stupid.md));
    - from chapter 2 on, what the last page promised is played, paid or turned on purpose
      ([promises.md](promises.md)), and the chapter is not one more of the same shape

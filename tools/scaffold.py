@@ -15,12 +15,18 @@ Findings print as `level check: detail` (`defect`, `warn`, `note`), then a count
 in `clean` when there is no defect and no warn. It reports and never gates: the exit status is 0
 unless the novel cannot be found.
 
+`new` also writes `work/init/names.txt`, a random draw of real given names and surnames, because a
+model asked for a name gives the same few every time. `names` prints a fresh draw. `check` warns when
+an invented person's surname is on a saved canon page (`work/canon/src/`).
+
 Usage:
   scaffold.py new SLUG               create novels/SLUG/ and print its path
+  scaffold.py names                  print a fresh draw of names
   scaffold.py check NOVEL_DIR
 """
 import argparse
 import os
+import random
 import re
 import shutil
 import sys
@@ -34,6 +40,8 @@ from state_check import Findings, due_chapter, first_int  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEMPLATE = os.path.join(ROOT, "novels", "_template")
 SLUG = re.compile(r"^(?!.*--)[a-z0-9][a-z0-9-]{0,59}$")   # `--` marks a frozen copy (bench.py)
+NAMES = os.path.join(ROOT, "tools", "data", "names")
+DRAW = 40                # names of each kind in a draw
 PLACEHOLDER = re.compile(r"\{\{")
 SKIP = (".gitkeep",)
 REQUIRED_KEYS = ("title", "slug", "platform", "exposition", "genre", "narration.person",
@@ -59,6 +67,16 @@ def template_files(template=TEMPLATE):
     return sorted(out)
 
 
+def draw_names(rng=None, count=DRAW):
+    """A random draw of real names, as text: given names, then surnames."""
+    rng = rng or random.SystemRandom()
+    out = []
+    for title, fn in (("Given names", "given.txt"), ("Surnames", "surnames.txt")):
+        names = mdio.read_text(os.path.join(NAMES, fn)).split()
+        out.append("%s: %s" % (title, ", ".join(rng.sample(names, count))))
+    return "\n\n".join(out) + "\n"
+
+
 def new(slug, novels_dir=None, template=TEMPLATE):
     """Copy the template to novels_dir/slug and return the new path. Raises ValueError."""
     if not SLUG.match(slug or ""):
@@ -79,6 +97,8 @@ def new(slug, novels_dir=None, template=TEMPLATE):
     text = mdio.read_text(cfg).replace('slug: "{{slug}}"', 'slug: "%s"' % slug, 1)
     with open(cfg, "w", encoding="utf-8") as fh:
         fh.write(text)
+    with open(os.path.join(dest, "work", "init", "names.txt"), "w", encoding="utf-8") as fh:
+        fh.write(draw_names())
     return dest
 
 
@@ -231,7 +251,7 @@ def check_cast(nov, out):
                 "antagonist's" % len(names))
     t = mdio.table_with(nov.text("bible", "cast", "_voices.md"), "character")
     voiced = {r.first().strip("* ") for r in (t.rows if t else [])}
-    if mc and mc not in voiced:
+    if mc and not any(v == mc or v.startswith(mc + " (") for v in voiced):
         out.add("warn", "cast", "%s has no row in bible/cast/_voices.md" % mc)
     if not mdio.table_with(nov.text("bible", "lexicon.md"), "canonical", "never write as"):
         out.add("warn", "lexicon", "bible/lexicon.md has no Names table with `never write as`")
@@ -265,6 +285,29 @@ def check_shared_names(nov, out):
         theirs = name_words(o)
         for w in sorted(set(mine) & set(theirs)):
             out.add("warn", "names", "%s (%s) is also in %s (%s)" % (w, mine[w], other, theirs[w]))
+
+
+def check_canon_names(nov, out):
+    """An invented person whose surname is on a saved canon page: a fan reads them as that person.
+    Someone `bible/canon.md` names is canon's own."""
+    src = nov.path("work", "canon", "src")
+    cast = nov.path("bible", "cast")
+    if not os.path.isdir(src) or not os.path.isdir(cast):
+        return
+    canon = nov.text("bible", "canon.md")
+    people = {}
+    for fn in sorted(os.listdir(cast)):
+        if fn.endswith(".md") and not fn.startswith("_"):
+            name = str(mdio.frontmatter(nov.text("bible", "cast", fn))[0].get("name") or "")
+            if len(name.split()) > 1 and name not in canon:
+                people[name] = re.compile(r"\b%s\b" % re.escape(name.split()[-1]))
+    for folder, _dirs, files in sorted(os.walk(src)) if people else []:
+        for fn in sorted(files):
+            text = mdio.read_text(os.path.join(folder, fn))
+            for name in [n for n, rx in people.items() if rx.search(text)]:
+                at = os.path.relpath(os.path.join(folder, fn), nov.root)
+                out.add("warn", "names", "%s: the surname is on a canon page, %s" % (name, at))
+                del people[name]
 
 
 def is_fanfic(nov):
@@ -346,6 +389,7 @@ def check(nov, template=TEMPLATE):
     check_plan(nov, out)
     check_cast(nov, out)
     check_shared_names(nov, out)
+    check_canon_names(nov, out)
     check_canon(nov, out)
     check_interview(nov, out)
     return out
@@ -356,9 +400,13 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("new")
     p.add_argument("slug")
+    sub.add_parser("names")
     p = sub.add_parser("check")
     p.add_argument("novel")
     args = ap.parse_args(argv)
+    if args.cmd == "names":
+        print(draw_names(), end="")
+        return 0
     if args.cmd == "new":
         try:
             print(os.path.relpath(new(args.slug), os.getcwd()))

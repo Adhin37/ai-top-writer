@@ -253,7 +253,8 @@ class RoomTraceTest(unittest.TestCase):
                       [send("se3", "p1", "Task: beats for chapter 2.")]),
             result("se3", t % (12, 0)),
             {"type": "attachment", "timestamp": t % (12, 1),
-             "attachment": {"type": "mcp_instructions_delta", "addedBlocks": ["m" * 300]}},
+             "attachment": {"type": "mcp_instructions_delta", "addedBlocks": ["m" * 300],
+                            "addedServerInstructions": ["m" * 300]}},
             {"type": "cost-state", "modelUsage": {OPUS: {
                 "inputTokens": 0, "outputTokens": 99999, "thinkingTokens": 0,
                 "cacheReadInputTokens": 0, "cacheCreationInputTokens": 0, "costUSD": 9.0}},

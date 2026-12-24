@@ -123,6 +123,14 @@ def memory_missing(novel, n):
             % (n, os.path.relpath(folder(novel), ROOT), os.path.relpath(novel, ROOT), n, n - 1))
 
 
+def read_past(base, n):
+    """True if a chapter after N is on the shelf: N is being redone, and the memory in notes.md
+    already holds what comes after it."""
+    later = [int(m.group(1)) for m in (re.match(r"^ch(\d+)\.md$", f) for f in (
+        os.listdir(base) if os.path.isdir(base) else [])) if m]
+    return any(m > n for m in later)
+
+
 def build_round(novel, n, draft, k, root=ROOT, force=False):
     """reading/<id>/chNN-rK/, rebuilt from scratch. Returns its path."""
     base = shelf(novel, root)
@@ -131,7 +139,7 @@ def build_round(novel, n, draft, k, root=ROOT, force=False):
     if n > 1 and not os.path.isfile(notes):
         raise ValueError(memory_missing(novel, n))
     _clear(out, notes, force)
-    if os.path.isfile(notes):
+    if os.path.isfile(notes) and not read_past(base, n):
         shutil.copyfile(notes, os.path.join(out, "notes.md"))
     for prev in (n - 2, n - 1):
         src = os.path.join(base, "ch%02d.md" % prev)
@@ -151,7 +159,9 @@ def accept(novel, n, round_dir, root=ROOT):
     written = export_prose.export([src], base, as_name="ch%02d.md" % n)
     out = ["chapter %s" % os.path.relpath(written[0], root)]
     notes = os.path.join(round_dir, "notes.md")
-    if os.path.isfile(notes):
+    if read_past(base, n):
+        out.append("the reader's memory is unchanged: it already covers later chapters")
+    elif os.path.isfile(notes):
         shutil.copyfile(notes, os.path.join(base, "notes.md"))
         out.append(notes_line(os.path.join(base, "notes.md")))
     else:

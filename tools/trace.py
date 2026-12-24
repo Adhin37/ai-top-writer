@@ -102,12 +102,14 @@ TS = re.compile(r"^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(\.\d+)?")
 STATUS_ROLES = ("planner", "writer", "story-editor", "line-editor", "continuity-editor", "clerk",
                 "canon-researcher")
 CHAPTER_IN_TEXT = (re.compile(r"\b[Cc]hapter (\d+)\b"), re.compile(r"/ch(\d{4})/"))
+INIT_AGENT = re.compile(r"^(?:planner-init|canon-init|writer-style|probe\b)")
 CHAPTER_IN_DESC = re.compile(r"\bch ?(\d+)\b")
 ROUND = (re.compile(r"\bround (\d+)\b"), re.compile(r"\bdraft-r(\d+)\b"),
          re.compile(r"(?:^|\s)r(\d+)$"))
 DIAGNOSTICS = "<ide_diagnostics>"
 NOT_INJECTED = ("queued_command", "prompt_snapshot")     # hand-backs; the system prompt record
-META_KEYS = ("type", "toolUseID", "hookName", "hookEvent", "uuid", "addedNames")
+META_KEYS = ("type", "toolUseID", "hookName", "hookEvent", "uuid", "addedNames",
+             "addedServerInstructions")                  # the same text as addedBlocks
 
 
 def default_transcripts():
@@ -204,7 +206,7 @@ class Response(object):
         self.final = False
         self.reads = []
         self.chapter = None
-        self.sends = None                   # the chapter a showrunner response dispatched for
+        self.sends = None                   # the last dispatch a showrunner response sent
 
     def absorb(self, row, usage):
         self.timestamp = self.timestamp or row.get("timestamp") or ""
@@ -364,7 +366,7 @@ class Transcript(object):
                     names[b.get("id")] = b.get("name")
                     if main and b.get("name") in DISPATCH_TOOLS:
                         self.dispatches.append(dispatch(stamp, b))
-                        sends = self.dispatches[-1]["chapter"]
+                        sends = self.dispatches[-1]
             usage = message.get("usage") or {}
             if not usage or message.get("model") in SYNTHETIC:
                 continue
@@ -508,11 +510,13 @@ def assign_chapters(transcripts):
         t = by_tool_use.get(d["id"]) if d["tool"] != "SendMessage" else by_agent.get(d["to"])
         if t is not None:
             sent.setdefault(t.path, []).append(d)
-        if d["chapter"] is not None and d["round"] is not None:
+            if INIT_AGENT.match(t.description or ""):
+                d["chapter"] = "pre"        # a chapter its text names is one it plans, not writes
+        if d["chapter"] not in (None, "pre") and d["round"] is not None:
             rounds.setdefault(d["chapter"], set()).add(d["round"])
     windows = {}            # chapter -> [open, close]
     for d in dispatches:
-        if d["chapter"] is not None and d["t"] is not None:
+        if d["chapter"] not in (None, "pre") and d["t"] is not None:
             w = windows.setdefault(d["chapter"], [d["t"], d["t"]])
             w[0] = min(w[0], d["t"])
     loose = []
@@ -523,7 +527,7 @@ def assign_chapters(transcripts):
             r.chapter = None
             when = r.start if r.start is not None else seconds(r.timestamp)
             if t.role == "showrunner":
-                r.chapter = r.sends
+                r.chapter = r.sends["chapter"] if r.sends else None
             else:
                 started = [d for d in mine if d["t"] is not None and when is not None
                            and d["t"] <= when + 1]

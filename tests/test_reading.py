@@ -59,6 +59,17 @@ class ShelfTest(unittest.TestCase):
         reading.build_round(self.fx.root, 4, draft, 1, self.fx.tmp, force=True)
         self.assertFalse(os.path.exists(os.path.join(folder, "report.md")))
 
+    def test_a_redone_chapters_reader_gets_no_memory_of_later_chapters(self):
+        self.fx.chapter(1, "The redone text.\n", title="One")
+        draft = self.fx.write("work/ch0001/draft-r1.md", "Draft.\n")
+        folder = reading.build_round(self.fx.root, 1, draft, 1, self.fx.tmp)
+        self.assertEqual(sorted(os.listdir(folder)), ["pending"])
+        before = read(os.path.join(self.shelf, "notes.md"))
+        with open(os.path.join(folder, "notes.md"), "w", encoding="utf-8") as fh:
+            fh.write("Only chapter 1.\n")
+        reading.accept(self.fx.root, 1, folder, self.fx.tmp)
+        self.assertEqual(read(os.path.join(self.shelf, "notes.md")), before)
+
     def test_a_round_after_chapter_one_needs_the_readers_memory(self):
         os.remove(os.path.join(self.shelf, "notes.md"))
         draft = self.fx.write("work/ch0004/draft-r0.md", "Draft.\n")

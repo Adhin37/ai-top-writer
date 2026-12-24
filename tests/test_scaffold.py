@@ -431,5 +431,30 @@ class CanonTest(unittest.TestCase):
             self.assertFalse([f for f in fx.found() if f[1] == "canon"])
 
 
+class NamesTest(unittest.TestCase):
+    def test_a_draw_is_random_and_a_new_novel_gets_one(self):
+        self.assertNotEqual(scaffold.draw_names(), scaffold.draw_names())
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = scaffold.new("a-test", novels_dir=tmp)
+            text = mdio.read_text(os.path.join(dest, "work", "init", "names.txt"))
+        self.assertIn("Surnames: ", text)
+
+    def test_a_surname_on_a_canon_page_is_warned_about_unless_it_is_canons(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel, text in (("bible/cast/a.md", '---\nname: "Tovi Brand"\n---\n'),
+                              ("bible/cast/b.md", '---\nname: "Ansel Kell"\n---\n'),
+                              ("bible/canon.md", "Ansel Kell, the supervisor\n"),
+                              ("work/canon/src/wiki/Page.md", "Ada Brand met Ansel Kell.\n")):
+                path = os.path.join(tmp, rel)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+            out = scaffold.Findings()
+            scaffold.check_canon_names(Novel(tmp), out)
+        warned = [l for l in out.lines() if l.startswith("warn")]
+        self.assertEqual(len(warned), 1, warned)
+        self.assertIn("Tovi Brand", warned[0])
+
+
 if __name__ == "__main__":
     unittest.main()

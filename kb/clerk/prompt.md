@@ -25,8 +25,20 @@ sheet; the reading folder of the accepted round (`reading/<id>/chNN-rK/`). Somet
   findings are settled. The page stands: write state as the chapter has it, and make each bible line
   those findings quote a `stale` line in the fold.
 
-Your shell runs `python3 tools/<name>.py`, one command a call, and nothing else; open and search files
-with Read, Glob and Grep.
+**A correction.** When the message says `Correction:`, the chapter was already recorded and has now been
+changed. It names the user's words in place of a notes file, and no beat sheet. Bring the records in line
+with the page as it now stands:
+
+- correct chapter N's own block, timeline rows and scene rows in place, and leave later chapters' as
+  they are; leave the ledger's grades unless the change took away what a row landed on;
+- the fold file holds only what the change made new or stale;
+- run `reading.py accept` as in step 2. When it says the reader's memory already covers later chapters,
+  open the shelf's `notes.md` and correct the lines about chapter N that the page no longer supports, in
+  as few words as they had. This is the one time you edit the reader's words;
+- a finding in the continuity file is open only if the words it quotes still stand in the chapter.
+
+Your shell runs `python3 tools/<name>.py`, one command a call, and nothing else; open files
+with Read, not `cat` or `ls`.
 
 ## Procedure
 

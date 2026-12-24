@@ -169,9 +169,23 @@ class GuardTest(unittest.TestCase):
 
     # --- everyone else --------------------------------------------------------------------
 
-    def test_main_session_is_free(self):
-        self.assertTrue(self.allowed(call("Write", None, file_path=p("novels/x/chapters/0001-a.md"))))
+    def test_main_session_leaves_the_book_to_the_roles(self):
+        for rel in ("novels/x/chapters/0001-a.md", "novels/x/bible/cast/ilse.md", "novels/x/novel.md",
+                    "novels/x/plan/chapters.md", "novels/x/state/threads.md", "reading/r1/shelf/ch01.md"):
+            self.assertFalse(self.allowed(call("Edit", None, file_path=p(rel))), rel)
+        for rel in ("novels/x/work/ch0001/draft-r1.md", "novels/_template/novel.md", "kb/writer/prompt.md",
+                    "docs/lessons.md", "reading/r1/ch01-r0/notes.md", "tools/guard.py"):
+            self.assertTrue(self.allowed(call("Edit", None, file_path=p(rel))), rel)
         self.assertTrue(self.allowed(call("Read", None, file_path=p("bench/e/key.md"))))
+
+    def test_the_roles_keep_their_own_rights(self):
+        for role, rel in (("writer", "novels/x/chapters/0001-a.md"),
+                          ("line-editor", "novels/x/chapters/0001-a.md"),
+                          ("planner", "novels/x/bible/world.md"), ("planner", "novels/x/novel.md"),
+                          ("clerk", "novels/x/state/threads.md"), ("clerk", "reading/r1/shelf/notes.md"),
+                          ("canon-researcher", "novels/x/bible/canon.md"),
+                          ("general-purpose", "novels/x/chapters/0001-a.md")):
+            self.assertTrue(self.allowed(call("Write", role, file_path=p(rel))), (role, rel))
 
     def test_unknown_agents_fail_open(self):
         self.assertTrue(self.allowed(call("Read", "Explore", file_path=p("bench/e/key.md"))))
@@ -180,12 +194,81 @@ class GuardTest(unittest.TestCase):
     def test_test_run_marker_stops_the_showrunner_writing_novels(self):
         with tempfile.TemporaryDirectory() as root:
             payload = {"tool_name": "Write", "cwd": root,
-                       "tool_input": {"file_path": os.path.join(root, "novels/x/chapters/0001-a.md")}}
+                       "tool_input": {"file_path": os.path.join(root, "novels/x/work/ch0001/a.md")}}
             self.assertIsNone(guard.verdict(payload))
             open(os.path.join(root, ".test-run"), "w").close()
             self.assertIsNotNone(guard.verdict(payload))
             payload["tool_input"]["file_path"] = os.path.join(root, "docs/experiments/log.md")
             self.assertIsNone(guard.verdict(payload))
+
+    def book(self, root):
+        """A project with one novel in it, and a way to put a shell command to the guard."""
+        os.makedirs(os.path.join(root, "novels", "ilse", "chapters"))
+        os.makedirs(os.path.join(root, "scratch"))
+        return lambda cmd, cwd=root: guard.verdict(
+            {"tool_name": "Bash", "cwd": cwd, "tool_input": {"command": cmd}}) is None
+
+    def test_main_sessions_shell_may_not_write_the_book(self):
+        with tempfile.TemporaryDirectory() as root:
+            ok = self.book(root)
+            script = os.path.join(root, "scratch", "e.py")
+            with open(script, "w") as fh:
+                fh.write("import pathlib\nN='novels/ilse/'\n"
+                         "pathlib.Path(N+'chapters/0001-a.md').write_text('x')\n")
+            for cmd in ("sed -i 's/a/b/' novels/ilse/chapters/0001-a.md",
+                        "N=novels/ilse; sed -i 's/a/b/' $N/bible/world.md",
+                        "for f in novels/ilse/chapters/*.md; do sed -i s/a/b/ $f; done",
+                        "cd novels/ilse && echo x >> state/threads.md",
+                        "cp /tmp/a.md novels/ilse/chapters/0001-a.md",
+                        "echo x | tee novels/ilse/novel.md", "rm -r novels/ilse",
+                        "cat > novels/ilse/plan/arcs.md <<'E'\nhello\nE",
+                        "python3 - <<'E'\nopen('novels/ilse/chapters/0001-a.md','w').write('x')\nE",
+                        "cat > /tmp/e.py <<'E'\nN='novels/ilse/'\np(N+'chapters/a.md').write_text(t)\nE\n"
+                        "python3 /tmp/e.py",
+                        "B=/tmp/b; cat > $B/e.py <<'E'\nB='x'\nopen('novels/ilse/plan/a.md','w')\nE\n"
+                        "python3 $B/e.py",
+                        "python3 scratch/e.py"):
+                self.assertFalse(ok(cmd), cmd)
+            os.environ["CLAUDE_PROJECT_DIR"] = root     # as the hook runs, wherever the shell stands
+            self.addCleanup(os.environ.pop, "CLAUDE_PROJECT_DIR", None)
+            self.assertFalse(ok("sed -i s/a/b/ 0001-a.md", os.path.join(root, "novels/ilse/chapters")))
+
+    def test_main_sessions_shell_is_otherwise_free(self):
+        with tempfile.TemporaryDirectory() as root:
+            ok = self.book(root)
+            with open(os.path.join(root, "scratch", "log.py"), "w") as fh:
+                fh.write("import sys\nopen('log.md', 'a').write(sys.stdin.read())\n")
+            for cmd in ("cat novels/ilse/chapters/0001-a.md 2>&1 | head -5",
+                        "grep -n x novels/ilse/bible/*.md > /tmp/out.txt 2>/dev/null",
+                        "cp novels/ilse/chapters/0001-a.md novels/ilse/work/ch0001/draft-r1.md",
+                        "cp -r novels/ilse /tmp/backup",
+                        "python3 tools/room.py clerk novels/ilse 1 0",
+                        "python3 tools/scaffold.py new ilse && python3 tools/scaffold.py check novels/ilse",
+                        "python3 -m unittest discover tests",
+                        "cat >> docs/experiments/log.md <<'E'\nnovels/ilse/chapters/0001-a.md > old\nE",
+                        "python3 -c \"print(open('novels/ilse/chapters/0001-a.md').read())\"",
+                        "python3 scratch/log.py <<'E'\nnovels/ilse/chapters/0001-a.md\nE",
+                        "sed -i s/a/b/ kb/writer/prompt.md", "touch .test-run", "rm .test-run",
+                        "rm .hand-edit", "ls -la .hand-edit"):
+                self.assertTrue(ok(cmd), cmd)
+
+    def test_only_the_users_marker_lifts_it_and_for_an_hour(self):
+        with tempfile.TemporaryDirectory() as root:
+            ok = self.book(root)
+            edit = "sed -i s/a/b/ novels/ilse/chapters/0001-a.md"
+            for cmd in ("touch .hand-edit", "echo > .hand-edit", "touch .hand-edit && " + edit,
+                        "python3 -c \"open('.hand-edit','w')\""):
+                self.assertFalse(ok(cmd), cmd)
+            marker = os.path.join(root, ".hand-edit")
+            self.assertIsNotNone(guard.verdict({"tool_name": "Write", "cwd": root,
+                                                "tool_input": {"file_path": marker}}))
+            open(marker, "w").close()
+            self.assertTrue(ok(edit))
+            os.utime(marker, (0, 0))
+            self.assertFalse(ok(edit))
+            os.utime(marker)
+            open(os.path.join(root, ".test-run"), "w").close()
+            self.assertFalse(ok(edit))
 
     def test_glob_matching(self):
         self.assertTrue(guard.matches("reading/**", "reading"))

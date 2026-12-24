@@ -100,9 +100,18 @@ class DebtTest(unittest.TestCase):
             fx.chapter(1)
             fx.state()
             out = status.debt(fx.novel())
-            self.assertTrue(any(l.startswith("overdue  A1 due ch 1") for l in out), out)
+            self.assertTrue(any(l.startswith("half     A1 due ch 1") for l in out), out)
             self.assertTrue(any(l.startswith("beyond   R1 due ch 6") for l in out), out)
             self.assertFalse(any("F2" in l for l in out), out)
+
+    def test_a_row_that_landed_in_part_goes_to_the_next_beats_and_stops_nothing(self):
+        import room
+        with NovelFixture() as fx:
+            fx.write("plan/chapters.md", PLAN)
+            fx.chapter(1)
+            fx.state()
+            self.assertEqual(room.overdue(fx.novel()), [])
+            self.assertIn("his office, not his reason", room.half_note(fx.novel()))
 
     def test_a_payoff_in_a_later_arc_is_no_chapter(self):
         with NovelFixture() as fx:

@@ -23,8 +23,13 @@ Bash: the cold roles are given none, which is their real wall. A working role th
 continuity editor) may run only the project's tools, `python3 tools/<name>.py ...`, optionally piped
 into `head` or `tail`; `cat reading/...` or `python3 -c` would walk around every rule above. A role
 whose spec has `bash` runs only the tools it names (the canon researcher: `canon_fetch.py`, `scaffold.py`).
-The main session may do anything, except write under novels/ while a `.test-run` file exists at
-the project root (a benchmark run measures the room, not the showrunner).
+The main session (the showrunner) runs the room and does not write the book: it may not write a
+novel's chapters, bible, plan, state or `novel.md`, nor the reader's shelf. `work/` stays open to it. A
+`.hand-edit` file at the project root lifts that for an hour; only the user makes one. While a
+`.test-run` file exists, everything under novels/ is closed and `.hand-edit` counts for nothing (a
+benchmark run measures the room, not the showrunner). Its shell is checked too, for the usual ways of
+writing a file (`sed -i`, `>`, `cp`, a Python script). That catches a slip, not a determined writer: a
+path built at run time is not seen. The project's own tools are the procedure's steps, and pass.
 
 Every Read it allows is appended to `docs/sessions/<session>.reads.tsv` (time, session, agent id,
 role, path), so `tools/trace.py` knows exactly which `kb/` docs each role opened. The log never
@@ -34,7 +39,9 @@ import datetime
 import json
 import os
 import re
+import shlex
 import sys
+import time
 
 COMMON_DENY = ["bench/**", "docs/**", "kb/judge/**"]
 CRITIC_KBS = ["kb/beta-reader/**", "kb/story-editor/**", "kb/line-editor/**",
@@ -94,6 +101,12 @@ ROLES = {
                "story is the planner's",
     },
 }
+
+# What the main session leaves to the roles, and the file with which the user lifts it.
+BOOK = ["novels/*/chapters/**", "novels/*/bible/**", "novels/*/plan/**", "novels/*/state/**",
+        "novels/*/novel.md", "reading/*/shelf/**"]
+HAND_EDIT = ".hand-edit"
+HAND_EDIT_SECONDS = 3600
 
 WRITE_TOOLS = {"Write", "Edit", "MultiEdit", "NotebookEdit"}
 SEARCH_TOOLS = {"Grep", "Glob"}
@@ -207,19 +220,145 @@ def targets(payload):
     return []
 
 
-def _showrunner_verdict(payload, root):
-    """The main session is free, except under novels/ while a test run is armed."""
-    if not os.path.exists(os.path.join(root, ".test-run")):
-        return None
-    for kind, path in targets(payload):
-        if kind != "write":
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n.*?\n[ \t]*\2(?=\n|$)", re.S)
+REDIRECT = re.compile(r">>?\|?\s*['\"]?([^\s'\"<>&|;()]+)")
+# An interpreter running something other than a project tool or a module (`python3 -m unittest`).
+INTERPRETER = re.compile(r"(?:^|[\s;|&(])(?:[^\s;|&(]*/)?(?:python3?|perl|node|ruby|bash|sh|zsh)"
+                         r"(?=\s)(?!\s+(?:\S*/)?tools/[\w-]+\.py)(?!\s+-m\s)([^\n;|&]*)")
+CODE_WRITE = re.compile(r"write_text|write_bytes|writeFile|\.write\(|shutil\.|\bsed\s+-i"
+                        r"|os\.(?:remove|rename|replace|unlink)|\bopen\([^)\n]*,\s*['\"][wax]")
+MAKES_MARKER = re.compile(r"open\([^)\n]*\.hand-edit|\.hand-edit['\"]\s*\)+\.(?:touch|write)")
+BOOK_PATH = re.compile(r"(?:novels|reading)/[\w./*-]+")
+BOOK_PART = re.compile(r"\b(?:chapters|bible|plan|state|shelf)/|\bnovel\.md")
+ALL_ARGS = {"mv", "rm", "tee", "touch", "truncate", "unlink"}
+LAST_ARG = {"cp", "install", "ln", "rsync"}
+
+
+def _expand(cmd):
+    """The command with its own plain `NAME=value` and `for NAME in ...` variables filled in."""
+    shell = HEREDOC.sub(lambda m: m.group(3) + "\n", cmd)     # a script's own names are not the shell's
+    names = dict(re.findall(r"(?:^|[\s;&(])(\w+)=([^\s;&|$`()]+)", shell))
+    names.update(re.findall(r"\bfor\s+(\w+)\s+in\s+([^;\n]+)", shell))
+    for _ in range(3):
+        cmd = re.sub(r"\$(?:\{(\w+)\}|(\w+))",
+                     lambda m: names.get(m.group(1) or m.group(2), m.group(0)), cmd)
+    return cmd
+
+
+def _code(cmd, lines, base):
+    """The pieces of a command that an interpreter runs: the command lines themselves (`-c`), a heredoc
+    on its stdin (`python3 - <<E`), a script it is given, or a heredoc saved to that script first.
+    A heredoc that goes to a log, or to a script as its input, is data."""
+    runs = INTERPRETER.findall(lines)
+    if not runs:
+        return []
+    out = [lines] + [_script_text(a, base) for a in runs]
+    for m in HEREDOC.finditer(cmd):
+        head = cmd[cmd.rfind("\n", 0, m.start()) + 1:m.start()]
+        run = INTERPRETER.findall(head + " \n")
+        saved = REDIRECT.findall(head + m.group(3))
+        if (run and run[-1].strip() in ("", "-")) or any(s in a for s in saved for a in runs):
+            out.append(m.group(0))
+    return out
+
+
+def _script_text(args, base):
+    """The script an interpreter is given, when it is a file that can be read."""
+    for word in args.replace("'", " ").replace('"', " ").split():
+        if word.startswith("-"):
             continue
-        rel = relpath(path, root)
-        if rel is not None and matches("novels/**", rel):
+        try:
+            with open(os.path.join(base, word), encoding="utf-8", errors="replace") as fh:
+                return fh.read(400000)
+        except OSError:
+            return ""
+    return ""
+
+
+def shell_writes(cmd, root, cwd):
+    """Repo-relative paths a shell command writes, as far as its text shows."""
+    cmd = _expand(cmd)
+    lines = HEREDOC.sub(lambda m: m.group(3) + "\n", cmd)     # the bodies are data, not commands
+    out, base = [], cwd
+    for seg in re.split(r"&&|\|\|?|;|\n", lines):
+        out += [relpath(os.path.join(base, x), root) for x in REDIRECT.findall(seg)]
+        try:
+            words = shlex.split(seg)
+        except ValueError:
+            words = seg.split()
+        while words and (words[0] in ("do", "then", "else", "eval", "sudo", "(", "{")
+                         or re.match(r"^\w+=", words[0])):
+            words = words[1:]
+        if not words:
+            continue
+        name, args = os.path.basename(words[0]), [w for w in words[1:] if not w.startswith("-")]
+        if name == "cd" and args:
+            base = os.path.join(base, os.path.expanduser(args[0]))
+        elif name in ALL_ARGS or (name in ("sed", "perl")
+                                  and any(re.match(r"^(-[a-zA-Z]*i|--in-place)", w) for w in words)):
+            out += [relpath(os.path.join(base, x), root) for x in args]
+        elif name in LAST_ARG and args:
+            out.append(relpath(os.path.join(base, args[-1]), root))
+    for code in _code(cmd, lines, base):
+        if not CODE_WRITE.search(code):
+            continue
+        if MAKES_MARKER.search(code):
+            out.append(HAND_EDIT)
+        if BOOK_PART.search(code):
+            # Which file it opens for writing is not readable here: naming a real book is enough.
+            for path in BOOK_PATH.findall(code):
+                book = "/".join(path.split("/")[:2])
+                if os.path.isdir(os.path.join(root, book)):
+                    out.append(path if any(matches(b, path) for b in BOOK) else book)
+    return [r for r in out if r]
+
+
+def _hand_edit_open(root):
+    try:
+        return time.time() - os.path.getmtime(os.path.join(root, HAND_EDIT)) < HAND_EDIT_SECONDS
+    except OSError:
+        return False
+
+
+def _is_book(rel):
+    if rel == "novels/_template" or rel.startswith("novels/_template/"):
+        return False
+    return (any(matches(b, rel) for b in BOOK)
+            or re.match(r"^(novels|reading)/[^/]+$", rel) is not None and "." not in rel)
+
+
+def _showrunner_verdict(payload, root):
+    """The main session runs the room; the roles write the book."""
+    armed = os.path.exists(os.path.join(root, ".test-run"))
+    written = []
+    for kind, path in targets(payload):
+        if kind == "write":
+            written.append(relpath(path, root))
+        elif kind == "bash":
+            cwd = payload.get("cwd")
+            written += shell_writes(path, root, cwd if isinstance(cwd, str) and cwd else root)
+    for rel in written:
+        if not rel:
+            continue
+        if rel == HAND_EDIT and not _only_removes(payload):
+            return ("`%s` is the user's to make: it is how they allow you to edit the book by hand. "
+                    "Give them the command `touch %s` to run" % (HAND_EDIT, HAND_EDIT))
+        if armed and matches("novels/**", rel):
             return ("`%s`: a test run is armed (.test-run exists), and the showrunner writes "
                     "nothing under novels/ during a run - a chapter repaired by hand measures the "
                     "showrunner, not the room" % rel)
+        if _is_book(rel) and (armed or not _hand_edit_open(root)):
+            return ("`%s`: the roles write the book, and you run them. The user's notes on a chapter "
+                    "go to the planner and the writer, verbatim (kb/showrunner/loop.md, A change the "
+                    "user asks for). Only if they said to edit it by hand yourself, ask them to run "
+                    "`touch %s`, which allows it for an hour. If this command only reads the book, "
+                    "run that part apart from the part that writes elsewhere" % (rel, HAND_EDIT))
     return None
+
+
+def _only_removes(payload):
+    cmd = str((payload.get("tool_input") or {}).get("command") or "").strip()
+    return re.match(r"^rm\s+(-f\s+)?%s$" % re.escape(HAND_EDIT), cmd) is not None
 
 
 def _denied_below(spec, rel):
@@ -235,8 +374,8 @@ def _one_target(spec, kind, rel, shown):
     if kind == "bash":
         m = None if "read_only" in spec else TOOL_CMD.match(shown.strip())
         if not m:
-            return "`%s`: your shell runs the project's tools only (python3 tools/<name>.py)" % (
-                shown.strip()[:80])
+            return ("`%s`: your shell runs the project's tools only (python3 tools/<name>.py), one "
+                    "a call; open a file with Read" % shown.strip()[:80])
         if "bash" in spec and m.group(1) not in spec["bash"]:
             return "`%s`: your shell runs %s only" % (
                 shown.strip()[:80], ", ".join("tools/%s.py" % t for t in spec["bash"]))
@@ -314,8 +453,9 @@ def main():
         return 0
     why = verdict(payload)
     if why:
-        sys.stderr.write("Blocked: %s.\nIf your task genuinely needs it, say so in your report "
-                         "and carry on with what you have.\n" % why)
+        tail = ("If your task genuinely needs it, say so in your report and carry on with what you "
+                "have.\n" if payload.get("agent_id") else "")
+        sys.stderr.write("Blocked: %s.\n%s" % (why, tail))
         return 2
     log_read(payload)
     return 0

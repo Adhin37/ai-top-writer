@@ -172,7 +172,7 @@ def check_frontmatter(ch, rep):
                 % (num, m.group(1)), 1)
 
 
-def check_channels(ch, rep, interiority=""):
+def check_channels(ch, rep, interiority="", italics=()):
     outside = ch.outside_speech
     thoughts = ch.thoughts()
     if thoughts:
@@ -211,7 +211,9 @@ def check_channels(ch, rep, interiority=""):
             continue
         for sub_off, line in _para_lines(off, text):
             for rx, label in MARKUP:
-                m = rx.search(line)
+                m = next((m for m in rx.finditer(line) if label != "italics"
+                          or not set(re.findall(r"[^\W\d_]+", m.group(0).lower())) <= set(italics)),
+                         None)
                 if m:
                     rep.add("defect", "markup", "%s in the prose: %s" % (label, _clip(m.group(0))),
                             ch.line_of(sub_off))
@@ -338,7 +340,8 @@ def lint(path, nov=None):
     ch = Chapter(path, channels=channels)
     rep = stats(ch, nov.speakers() if nov else ())
     check_frontmatter(ch, rep)
-    check_channels(ch, rep, nov.get("narration.interiority", "") if nov else "")
+    check_channels(ch, rep, nov.get("narration.interiority", "") if nov else "",
+                   nov.lexicon_italics() if nov else ())
     check_house_style(ch, rep)
     check_echo(ch, rep)
     check_slop(ch, rep)

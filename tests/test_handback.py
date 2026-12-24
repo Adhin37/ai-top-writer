@@ -82,7 +82,7 @@ class HandbackTest(unittest.TestCase):
             text = fh.read()
         entry = ("\n**Story editor on L4 r0** (`abc`), hand-back verbatim:\n\n"
                  "```\nNOTES READY w/n.md | ACCEPT\n```\n")
-        self.assertEqual(text, "# Log\n" + entry + entry)
+        self.assertEqual(text, "# Log\n" + entry)      # the second call adds nothing
 
     def test_append_fences_around_a_fence(self):
         entry = handback.log_entry("abc", "", "text\n```\ncode\n```\n")

@@ -19,7 +19,7 @@ No `pip install`: the tools use the standard library only. If a change needs a d
 `requirements.txt` (create it) and say why in the pull request.
 
 Optional: a checkout of [skilled-writer](https://github.com/Adhin37/skilled-writer) beside this one
-(`../skilled-writer`). Some roadmap plans and experiment write-ups refer to it; nothing runs from it.
+(`../skilled-writer`). Some docs refer to it; nothing runs from it.
 
 ### Install
 
@@ -54,7 +54,7 @@ Your novel lands in `novels/<slug>/`, the reader's exports in `reading/<id>/`. B
 flowchart TB
     subgraph people["for people (no agent reads these)"]
         README["README.md · CONTRIBUTING.md"]
-        DOCS["docs/<br/>roadmap · architecture · lessons · experiments"]
+        DOCS["docs/<br/>architecture · lessons · formats"]
     end
     subgraph agents["for agents"]
         CLAUDEMD["CLAUDE.md<br/>the showrunner's brief"]
@@ -81,7 +81,7 @@ flowchart TB
   read `kb/<role>/prompt.md` and `index.md`. The procedure lives in the knowledge base.
 - **A prompt edit takes effect on the next spawn**; an edit to `.claude/agents/*.md` or
   `.claude/settings.json` may need a new session.
-- **Knowledge bases use [OKF](docs/roadmap/03-knowledge-bases.md):** the role reads `prompt.md` and
+- **Knowledge bases use [OKF](docs/knowledge-bases.md):** the role reads `prompt.md` and
   `index.md` first, together, then a typed doc only when it applies. Optional modules are
   `toggle-*.md` docs, switched on in a novel's `novel.md`.
 - **Isolation is a hook.** [tools/guard.py](tools/guard.py) decides what each role may read and
@@ -166,7 +166,8 @@ agreement). A prompt change nobody ran is a proposal; label it so.
 A test run measures the room, so anything you do by hand is something the room did not have to do.
 The full rules: [docs/test-run-protocol.md](docs/test-run-protocol.md). In short:
 
-1. `touch .test-run` first. The guard then refuses the main session's writes under `novels/`.
+1. `touch .test-run` first. The guard then refuses all the main session's writes under `novels/`
+   (outside a run it still refuses the chapters, bible, plan and state).
 2. Never repair a chapter by hand. If a role's output is wrong, fix its `kb/<role>/prompt.md` and run
    the role again.
 3. Pass `--log docs/experiments/<date>-<name>.md` to every `tools/room.py` call so the hand-backs
@@ -179,20 +180,19 @@ chapter.
 
 ## Privacy
 
-Everything a run produces is gitignored: `novels/*` (except `_template/` and the README),
+Everything a run produces is gitignored: `docs/experiments/*` (the run logs, which quote the user
+and the agents), `docs/roadmap/` (the maintainer's plans), `novels/*` (except `_template/` and the README),
 `reading/`, `bench/`, `docs/sessions/` (session handoffs, which hold agent prompts and your
-messages) and `.test-run`. Keep it that way. Before you commit an experiment write-up, check it holds
-no absolute paths from your machine (`/home/...`, `/Users/...`) and only as much of a novel's text
-as the finding needs.
+messages) and `.test-run`. Keep it that way. When a run's finding belongs in a tracked
+doc, write the finding there in your own words: no quotes from the user, no absolute paths from your
+machine (`/home/...`, `/Users/...`), and only as much of a novel's text as the finding needs.
 
 ## Commits and pull requests
 
-- One topic per pull request. Roadmap work: one plan, or one fix to a plan.
+- One topic per pull request.
 - Commit messages: `feat: …`, `fix: …`, `docs: …`, `test: …`, short and in the imperative
   (`feat: plan 06c`, `fix: mermaid`).
-- A pull request that changes the roadmap's state updates the *Features* table in
-  [docs/roadmap/README.md](docs/roadmap/README.md): what is built, and whether a run showed it
-  working.
+- Say in the pull request what is built, and whether a run showed it working.
 
 By contributing you agree that your work is licensed under the project's
 [Apache 2.0 license](LICENSE).

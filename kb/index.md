@@ -20,4 +20,4 @@ index points to when they apply. One level of disclosure: index, then document.
 | [shared/](shared/index.md) | documents several roles open; linked from each role's index |
 
 Every document except an `index.md` carries OKF frontmatter with a non-empty `type` (`protocol`,
-`howto`, `example`, `reference`, `catalog`). How to write one: `docs/roadmap/03-knowledge-bases.md`.
+`howto`, `example`, `reference`, `catalog`). How to write one: `docs/knowledge-bases.md`.

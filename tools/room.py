@@ -41,6 +41,12 @@ Steps (NOVEL is the novel directory, N the chapter, K the round):
                                      plan task. It continues the planner that folded the last
                                      chapter (fresh with --cold); --gaps ID adds that fold's
                                      non-state `gap` lines verbatim; --direction TEXT the user's
+  room.py change NOVEL N --direction TEXT
+                                     a small change to the published chapter N (loop.md, *A change
+                                     the user asks for*): copies the chapter to draft-rK, files TEXT,
+                                     the user's words, as ask-rK.md, and prints a fresh writer.
+                                     `round`, `judge` and `clerk` see ask-rK.md and take the light
+                                     path: no planner and no story editor
   room.py where NOVEL                which chapter and step the files say the room is at
 
 Every step takes `--log LOG` (an experiment's working log) and `--agent ID`, repeatable or comma-separated: the
@@ -179,7 +185,7 @@ def planner_beats(c, warm=True):
         text += " Editor's notes for the planner: %s." % prev
     if c.n > 1:
         text += last_block_note(c)
-    text += pressure_note(c.nov) + bible_map_note(c)
+    text += pressure_note(c.nov) + half_note(c.nov) + bible_map_note(c)
     if not warm:
         return dispatch("spawn", "planner", "Novel: %s. %s" % (c.novel, text),
                         "planner-ch%02d" % c.n)
@@ -200,6 +206,31 @@ def revise(c, k):
                     "it is a copy of draft-r%d.md." % (c.wfile("notes-r%d.md" % k), k + 1, k))
 
 
+def ask(c, k):
+    """The user's words behind round K, when it is a small change to a published chapter; else None."""
+    path = c.wfile("ask-r%d.md" % k)
+    return path if os.path.isfile(c.abs(path)) else None
+
+
+def change_writer(c, k):
+    return dispatch("spawn", "writer", "Novel: %s. Chapter %d, a small change to the published "
+                    "chapter. The user's words: %s. Revise %s in place: it is a copy of the chapter. "
+                    "Write %s." % (c.novel, c.n, ask(c, k), c.wfile("draft-r%d.md" % k),
+                                   c.wfile("facts-r%d.md" % k)), "writer-ch%02d" % c.n)
+
+
+def later_chapters(c):
+    """' Later chapters: <paths>.' for the published chapters after N, or ''."""
+    found = []
+    folder = os.path.join(c.nov.root, "chapters")
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        m = re.match(r"^(\d+)-.*\.md$", name)
+        if m and int(m.group(1)) > c.n:
+            found.append("%s/chapters/%s" % (c.novel, name))
+    return " Later chapters, which the draft must not contradict: %s." % ", ".join(found) \
+        if found else ""
+
+
 def readers(c, k):
     folder = c.round_dir(k)
     return [
@@ -213,6 +244,10 @@ def continuity(c, k, warm=None):
     text = "Chapter %d, round %d. Draft: %s. Lint: %s. Pre-check: %s. Write %s." % (
         c.n, k, c.wfile("draft-r%d.md" % k), c.wfile("lint-r%d.txt" % k),
         c.wfile("precheck-r%d.txt" % k), c.wfile("continuity-r%d.md" % k))
+    if ask(c, k):               # the round-0 editor may belong to another session
+        return dispatch("spawn", "continuity-editor", "Novel: %s. %s The published chapter, before "
+                        "the change: %s.%s" % (c.novel, text, c.chapter_file, later_chapters(c))
+                        + bible_map_note(c), "continuity-ch%02d" % c.n)
     if k > 0 and (WARM_CONTINUITY if warm is None else warm):
         return dispatch("continue", "continuity-ch%02d" % c.n, text + " Your last file: %s."
                         % c.wfile("continuity-r%d.md" % (k - 1)))
@@ -238,6 +273,14 @@ def story_editor(c, k, warm=None):
 
 
 def line_editor(c, k):
+    if ask(c, k):
+        return dispatch("spawn", "line-editor", "Novel: %s. Polish %s into %s. Lint: %s. "
+                        "Continuity: %s. The user's words: %s, in place of a notes file. The output "
+                        "path holds the published chapter: polish only the passages where the draft "
+                        "differs from it, and carry the rest over word for word."
+                        % (c.novel, c.wfile("draft-r%d.md" % k), c.chapter_file,
+                           c.wfile("lint-r%d.txt" % k), c.wfile("continuity-r%d.md" % k),
+                           ask(c, k)), "line-editor ch%02d" % c.n)
     text = ("Novel: %s. Polish %s into %s. Lint: %s. Continuity: %s. Notes: %s."
             % (c.novel, c.wfile("draft-r%d.md" % k), c.chapter_file,
                c.wfile("lint-r%d.txt" % k), c.wfile("continuity-r%d.md" % k),
@@ -286,6 +329,14 @@ def _flat(text):
 
 
 def clerk(c, k):
+    if ask(c, k):
+        cont = c.wfile("continuity-r%d.md" % k)
+        return dispatch("spawn", "clerk", "Novel: %s. Chapter %d: %s. Correction: the chapter was "
+                        "changed after it was accepted. The user's words: %s. Facts: %s. "
+                        "Continuity: %s. Accepted round: %s/." % (
+                            c.novel, c.n, c.chapter_file, ask(c, k),
+                            c.wfile("facts-r%d.md" % k), cont, c.round_dir(k))
+                        + bible_map_note(c), "clerk ch%02d" % c.n)
     kept = open_continuity(c, k)
     return dispatch("spawn", "clerk", "Novel: %s. Chapter %d: %s. Notes: %s. Facts: %s. Beats: %s. "
                     "Accepted round: %s/." % (c.novel, c.n, c.chapter_file,
@@ -318,8 +369,15 @@ def planner_ahead(c, k):
                     "Editor's notes for the planner: %s." % (
                         c.novel, nxt, c.n, c.wfile("draft-r%d.md" % k), c.round_dir(k),
                         c.wfile("notes-r%d.md" % k)) + last_block_note(c)
-                    + pressure_note(c.nov) + bible_map_note(c),
+                    + pressure_note(c.nov) + half_note(c.nov) + bible_map_note(c),
                     "planner-ch%02d" % nxt)
+
+
+def half_note(nov):
+    """The rows that landed in part, verbatim, for a beats dispatch; else ''."""
+    rows = [re.sub(r"^half\s+", "", l) for l in status.debt(nov) if l.startswith("half")]
+    return (" Landed in part (land what is missing where a scene can carry it): %s."
+            % " / ".join(rows)) if rows else ""
 
 
 def pressure_note(nov):
@@ -584,6 +642,12 @@ def step_beats(c, cold=False):
     return lines, [planner_beats(c, warm=bool(folder and not cold))], then, []
 
 
+def _named(who, head):
+    """True if the header names the person of a Faces row (`Supervisor Kell, who …`)."""
+    names = re.findall(r"\b[A-Z][a-z]{2,}\b", str(who or "").split(",")[0])
+    return bool(names) and re.search(r"\b%s\b" % re.escape(names[-1]), head) is not None
+
+
 def due_rows(nov, n):
     """The ledger's ids due at chapter n and not landed."""
     ledger = nov.ledger()
@@ -609,7 +673,8 @@ def step_approve(c):
            "below are the writer's" % (beats, end)]
     ids = set(re.findall(r"\b[A-Z]+\d+\b", head))
     due = due_rows(c.nov, c.n)
-    missing = [i for i in due if i not in ids]
+    who = {r.first().strip("* "): r.get("who") for r in c.nov.ledger()["faces"]}
+    missing = [i for i in due if i not in ids and not _named(who.get(i), head)]
     out.append("ledger due ch %d: %s%s" % (c.n, ", ".join(due) or "none",
                                           " - not in the header: %s" % ", ".join(missing)
                                           if missing else ""))
@@ -622,6 +687,9 @@ def step_approve(c):
         path, made = brief.build(c.abs(c.novel), c.n)
     except ValueError as exc:
         raise Stop(str(exc))
+    if c.n == 1 and not os.path.isfile(c.abs(c.wfile("draft-r0.md"))):
+        out.append("chapter 1: show the user the premise and this plan before the writer starts "
+                   "(loop.md step 1)")
     out.append("brief %s %s (the writer reads it, not the beat sheet and the bible)"
                % (c.rel(path), made))
     then = ("then: approve it as written, or send the planner back saying which test it fails "
@@ -663,7 +731,7 @@ def step_round(c, k, force=False):
                                "--out", hist], c.root)
         lines.append(("history %s" % hist) if code == 0
                      else "warn history: %s" % text.strip()[-300:])
-    came = [writer(c)] if k == 0 else [revise(c, k - 1)]
+    came = [change_writer(c, k)] if ask(c, k) else [writer(c)] if k == 0 else [revise(c, k - 1)]
     return lines, readers(c, k), ("then, with both back: python3 tools/room.py judge %s %d %d "
                                   "<beta-reader agent id>" % (c.novel, c.n, k)), came
 
@@ -675,7 +743,10 @@ def step_judge(c, k, reader_id, transcripts=None):
     if not os.path.isfile(c.abs(cont)):
         raise Stop("no continuity file: %s" % cont)
     lines += shown(wire_defects(c.abs(cont)), "python3 tools/wire.py check %s" % cont)
-    branches = ["", "then, on NOTES READY:"]
+    if ask(c, k):
+        return judge_change(c, k, lines, cont)
+    branches = ["", "then, on NOTES READY (first: python3 tools/wire.py check %s; a `continuity` warn "
+                "goes back to the story editor, verbatim):" % c.wfile("notes-r%d.md" % k)]
     if k < MAX_ROUND:
         old, new = c.wfile("draft-r%d.md" % k), c.wfile("draft-r%d.md" % (k + 1))
         if not os.path.isfile(c.abs(new)):
@@ -719,6 +790,45 @@ def step_judge(c, k, reader_id, transcripts=None):
     return lines, [editor], "\n".join(branches[1:]), []
 
 
+def judge_change(c, k, lines, cont):
+    """The light path's step 4: no story editor. Fact findings go to the writer, then the polish."""
+    found = wire.fact_findings(mdio.read_text(c.abs(cont)))
+    lines.append("continuity %s: %s" % (cont, ", ".join(found) if found else "no fact finding"))
+    lines.append("read %s/report.md, its *Where I was confused* section: a reader lost in a changed "
+                 "passage is a reason for the full path (loop.md)" % c.round_dir(k))
+    head, text = line_editor(c, k)
+    after = "on POLISHED: python3 tools/room.py clerk %s %d %d" % (c.novel, c.n, k)
+    if not found:
+        return lines, [(head, text)], "then, " + after, []
+    fix = dispatch("continue", "writer-ch%02d" % c.n, "Continuity: %s. Correct %s in %s in place, in "
+                   "a few words each, and bring %s up to date. Leave a finding that the page or the "
+                   "user's words answer, and say why in the facts file." % (
+                       cont, ", ".join(found), c.wfile("draft-r%d.md" % k),
+                       c.wfile("facts-r%d.md" % k)))
+    return lines, [fix], "\n".join(["then, on DRAFT READY: " + head, text, "", after]), []
+
+
+def step_change(c, words):
+    """A small change to a published chapter: the copy, the user's words, and the writer."""
+    page = c.abs(c.chapter_file)
+    if not os.path.isfile(page):
+        raise Stop("no published chapter: %s" % c.chapter_file)
+    if not (words or "").strip():
+        raise Stop("change needs --direction: the user's words, verbatim")
+    ks = [int(m.group(1)) for m in (re.match(r"^draft-r(\d+)\.md$", f) for f in (
+        os.listdir(c.abs(c.work)) if os.path.isdir(c.abs(c.work)) else [])) if m]
+    k = max(ks) + 1 if ks else 0
+    os.makedirs(c.abs(c.work), exist_ok=True)
+    with open(c.abs(c.wfile("draft-r%d.md" % k)), "wb") as fh:
+        fh.write(_bytes(page))
+    with open(c.abs(c.wfile("ask-r%d.md" % k)), "w", encoding="utf-8") as fh:
+        fh.write("# The user's words - chapter %d, round %d\n\n%s\n" % (c.n, k, words.strip()))
+    return (["ch %d · round %d · a small change" % (c.n, k),
+             "copied %s -> %s" % (c.chapter_file, c.wfile("draft-r%d.md" % k))],
+            [change_writer(c, k)], "then, on DRAFT READY: python3 tools/room.py round %s %d %d"
+            % (c.novel, c.n, k), [])
+
+
 def step_clerk(c, k):
     lines = ["ch %d · accepted round %d · step 6 after the chapter" % (c.n, k)]
     if not os.path.isfile(c.abs(c.chapter_file)):
@@ -751,6 +861,10 @@ def step_clerk(c, k):
         with open(c.abs(before), "w", encoding="utf-8") as f:
             f.write(mdio.read_text(c.nov.path("plan", "reader-ledger.md")))
         lines.append("saved %s, for state_check's ledger moves" % before)
+    if ask(c, k):
+        return lines, [clerk(c, k)], (
+            "then, on CLERK DONE: when it says `bible 0`, the change is finished. Otherwise: python3 "
+            "tools/room.py fold %s %d --cold, and send only the planner's fold" % (c.novel, c.n)), came
     return lines, [clerk(c, k)], ("then, on CLERK DONE: python3 tools/room.py fold %s %d"
                                   % (c.novel, c.n)), came
 
@@ -985,7 +1099,7 @@ def where(novel, root=ROOT):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("step", choices=("beats", "approve", "round", "judge", "clerk", "fold",
-                                     "adopt", "canon", "plan", "where"))
+                                     "adopt", "canon", "plan", "change", "where"))
     ap.add_argument("novel")
     ap.add_argument("rest", nargs="*", help="N, K, the agent id: as the step needs")
     ap.add_argument("--log", help="append hand-backs and dispatches to this working log")
@@ -998,7 +1112,8 @@ def main(argv=None):
                     "instead of continuing the one that folded chapter N-1")
     ap.add_argument("--gaps", metavar="ID", help="plan: the planner whose fold's `gap` lines go "
                     "into the plan task, verbatim")
-    ap.add_argument("--direction", help="plan: the user's direction, verbatim")
+    ap.add_argument("--direction", help="plan: the user's direction; change: what the user asked "
+                    "for. Verbatim")
     ap.add_argument("--transcripts", help="directory holding the transcripts (tests)")
     ap.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
@@ -1023,7 +1138,7 @@ def main(argv=None):
             print(render(lines, sends, then))
             return 0
         need = {"beats": 1, "approve": 1, "round": 2, "judge": 3, "clerk": 2, "fold": 1, "adopt": 2,
-                "canon": 1}
+                "canon": 1, "change": 1}
         if len(args.rest) != need[args.step]:
             raise Stop("%s takes %d argument(s) after NOVEL" % (args.step, need[args.step]))
         if args.step == "canon":
@@ -1040,6 +1155,8 @@ def main(argv=None):
             came, then = [], render([then], after)
         elif args.step == "approve":
             lines, sends, then, came = step_approve(c)
+        elif args.step == "change":
+            lines, sends, then, came = step_change(c, args.direction)
         elif args.step == "round":
             lines, sends, then, came = step_round(c, k, args.force)
         elif args.step == "judge":
