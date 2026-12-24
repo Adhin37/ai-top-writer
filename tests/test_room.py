@@ -724,6 +724,19 @@ class RoomTest(unittest.TestCase):
         self.assertIn("Correct F1 in", out)
         self.assertLess(out.index("@ continue writer-ch02"), out.index("@ spawn line-editor"))
 
+    def test_fold_of_a_corrected_older_chapter_spawns_a_fresh_planner_and_stops(self):
+        self.fx.chapter(1, title="The Tally", slug="the-tally")
+        self.fx.chapter(2, title="The Bar", slug="the-bar")
+        self.fx.write("work/ch0002/beats.md", "# Ch 2\n")
+        self.fx.write("work/ch0001/fold.md",
+                      '# Fold\nnew    the bar shuts at dusk | bible/world.md | "at dusk"\n')
+        code, out = self.run_room("fold", self.novel, "1", "--cold")
+        self.assertEqual(code, 0, out)
+        self.assertIn("@ spawn planner", out)
+        self.assertIn("the change is finished", out)
+        self.assertNotIn("@ continue", out)
+        self.assertNotIn("room.py approve", out)
+
     def test_a_changes_clerk_is_told_it_is_a_correction(self):
         self.change_ready()
         folder = os.path.join(self.root, "reading", self.id, "ch02-r2")

@@ -889,6 +889,11 @@ def step_fold(c, cold=False):
     else:
         lines.append("warn: no %s" % fold)
     nxt = Chapter(c.abs(c.novel), c.n + 1, c.root)
+    if reading.chapter_file(c.abs(c.novel), nxt.n):
+        # a correction to an older chapter: no beats wait on it, and no re-read is due
+        return lines, [planner_fold(c)] if count else [], (
+            "then, on PLANNER DONE fold: the change is finished" if count
+            else "nothing to fold: the change is finished"), []
     dispatches = []
     if c.n % reading.REREAD_EVERY == 0:
         try:
