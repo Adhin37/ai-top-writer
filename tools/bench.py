@@ -22,10 +22,10 @@
                                            them; appends the key to bench/EXP/key.md (the judge
                                            cannot open it) and prints both judge dispatches
   bench.py panel FOLDER [--agents A,B,C]   the benchmark's judge panel on one blind folder (mode 1):
-                                           one dispatch per judge, by default two of `judge` (Opus 5)
-                                           and one `judge--fable` (Fable 5.1), so the verdict is not
-                                           three copies of one model's taste. Report each score with
-                                           its model, and the spread beside the mean
+                                           one dispatch per judge, by default `judge` (Opus 5.6)
+                                           and `judge--sonnet` (Sonnet 5.6), so the verdict is
+                                           not copies of one model's taste. Report each score
+                                           with its model (docs/test-run-protocol.md §7)
   bench.py agree notes A B                 two notes files: the verdict, and notes matched by the
                                            quote on their `where` line
   bench.py agree continuity A B [--catch QUOTE]...
@@ -65,7 +65,7 @@ from lib.novel import PRESSURE_STEP  # noqa: E402
 ROOT = room.ROOT
 ROLES = ("continuity-editor", "story-editor", "line-editor", "clerk", "planner")
 ARM_ROLES = ROLES + ("judge",)
-PANEL = ("judge", "judge--fable", "judge")
+PANEL = ("judge", "judge--sonnet")
 MATCH_WORDS = 5     # a run of this many words in common makes two quotes the same passage
 
 # what each role writes in round K; the copy must not hold it
@@ -204,7 +204,7 @@ def freeze(novel, n, k, exp, arm, role, root=ROOT):
 
     cfg = os.path.join(dest, "novel.md")
     text = mdio.read_text(cfg)
-    text, count = re.subn(r'(?m)^slug:\s*.*$', 'slug: "%s--%s-%s"' % (slug, exp, arm), text, 1)
+    text, count = re.subn(r'(?m)^slug:\s*.*$', 'slug: "%s--%s-%s"' % (slug, exp, arm), text, count=1)
     if not count:
         text = text.replace("---\n", '---\nslug: "%s--%s-%s"\n' % (slug, exp, arm), 1)
     _write(cfg, text)

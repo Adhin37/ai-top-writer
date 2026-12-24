@@ -18,8 +18,9 @@ contradiction waiting three chapters on, when a writer who never read that chapt
   spelling in `lexicon.md`, a place in `world.md` under that place's own `### <place>` heading in
   *Places and distances* (the clerk names it: `bible/world.md § the sluice`; a distance is a row of
   its table). A place with no heading yet gets one now, and its lines already in the section move
-  under it, so the section can be read one place at a time. Write
-  it in that file's own form: a table row, a roster stroke, a sentence in the right section. It
+  under it, so the section can be read one place at a time.
+
+  Write it in that file's own form: a table row, a roster stroke, a sentence in the right section. It
   needs no citation; the chapter is its source. The bible holds what is true, not what happened when:
   a dated event (a rumour on day 2, a price on day 1) is the timeline's, which the clerk keeps; the
   bible keeps the standing fact it left (the price now).
@@ -32,12 +33,14 @@ contradiction waiting three chapters on, when a writer who never read that chapt
   moved the plot: write their profile ([cast-design.md](cast-design.md)) and drop the `_extras.md`
   entry.
 - **The chapter's plan row**: set its threads cell to the threads the chapter touched (its block's
-  `thr`: Read the block's line range the showrunner gives, not the whole file), so the plan says
+  `thr`: read the block's line range the showrunner gives, not the whole file), so the plan says
   what the book did.
 
 A `gap` about a `state/` cell (a thread's chapter, a timeline line) is the clerk's to fix. The clerk
 may already have fixed it: open the `state/` file the gap names and check it as it stands now. If the
-gap is still there, name the file and the cell. Fold only what the file lists. What the story editor noted *For the planner* is for the next beat
+gap is still there, name the file and the cell.
+
+Fold only what the file lists. What the story editor noted *For the planner* is for the next beat
 sheet, not for the bible.
 
 ## Example
@@ -63,5 +66,6 @@ gap      plan row 9 has "Ysolde's brother" at the Calder wake; the row needs Del
 PLANNER DONE fold | <bible files you changed> | gaps <n> | changed <n>
 ```
 
-`changed` counts the bible lines you altered, not the ones you added. Each gets a `changed` line;
-additions need none.
+`changed` counts the `changed` lines under it: one for each bible line you corrected, and one for the
+next beat sheet if the fold made you fix it. An addition needs none, and where you put it shows in the
+file.

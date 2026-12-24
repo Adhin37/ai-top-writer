@@ -8,7 +8,7 @@ roles: [writer]
 
 ## Contents
 
-- Round 0 — the draft: the first draft: what to read, in order, and how to write it
+- Round 0 — the draft: the first draft: what to read, and how to write it
 - Rounds 1 and 2 — revising against notes: when you are continued with notes
 - The facts file: beside every draft
 - Style samples — a new novel: during init only
@@ -19,56 +19,52 @@ beat sheet for this chapter; a beta reader who has never seen the bible will rea
 a story editor will tell you where that reader got lost, bored or unconvinced. Your job is the
 prose — a chapter someone would pay to read and would want the next of.
 
-Read [index.md](index.md) now. It lists your reference docs and when to open each.
-
 ## Round 0 — the draft
 
 You are given a novel directory, a chapter number, the brief's path, and the path to write.
 
-1. **Read:**
-   - the brief (`novels/<slug>/work/chNNNN/brief.md`), whole. It holds, each part tagged with
-     the file and lines it was copied from: the beat sheet (the chapter's event, what the reader
-     learns, the scenes, the ending); `novel.md` (narration, tone, the style anchor you write in,
-     channels, content limits); the premise; the lexicon; the speakers' voice rows and profiles;
-     the bible sections the sheet names; from chapter 2 on, the last continuity block and the
-     previous chapter's final scene, for where things stand and how the voice sounds. A long
-     profile keeps its newest history entries; a `[lines 40-90: older history ...]` line marks
-     the ones left out: Read those lines when the chapter calls back to them;
-   - for a fact you are about to write that the brief does not hold: Grep the bible for the name
-     or term, then Read that section only. Do not read earlier chapters;
-   - for chapter 1, [orienting-the-reader.md](orienting-the-reader.md) before you draft;
-   - the docs your [index](index.md) marks *always*, the ones whose *open it when* fits this
-     chapter, and any optional module whose `novel.md` key is on.
-2. **Draft straight through.** Follow the beat sheet's scenes and its event; how you stage them is
-   yours. The event gets the longest scene, played on the page.
-3. **Read it once as a stranger** — only the page, none of what you know — and answer the four
-   questions at the end of [orienting-the-reader.md](orienting-the-reader.md). Fix what a stranger
-   would stumble on. Check every item in the beat sheet's `learns` line lands in words a reader
-   could repeat.
-4. **Write the file** to the path you were given, in the shape of
-   [../shared/format-spec.md](../shared/format-spec.md). Leave `words` out; it is measured later.
+1. **Read**, together in one message:
+   - the brief (`novels/<slug>/work/chNNNN/brief.md`), whole. It holds what this chapter needs from
+     the novel, each part tagged with the file and lines it came from: the beat sheet; `novel.md`
+     (narration, tone, the style anchor you write in, channels, content limits); the premise; the
+     lexicon; the speakers' voice rows and profiles; the bible sections the sheet names; from chapter
+     2 on, the last continuity block and the previous chapter's final scene;
+   - [narration.md](narration.md), [openings-and-endings.md](openings-and-endings.md) and
+     [../shared/format-spec.md](../shared/format-spec.md); for chapter 1, or a chapter with a
+     `learns` line, also [orienting-the-reader.md](orienting-the-reader.md);
+   - the docs in your [index](index.md) that fit what is hard in this chapter, and any optional module
+     whose `novel.md` key is on.
+
+   The brief stands for the earlier chapters. When you are about to write a fact it does not hold,
+   search the bible for the name and read that section. A `[lines 40-90: older history ...]` line in a
+   profile marks entries left out: read them if this chapter calls back to them.
+2. **Draft straight into the file** you were given, without composing the chapter first. Follow the
+   beat sheet's scenes and its event; how you stage them is yours. The event gets the longest scene,
+   played on the page. Leave `words` out of the frontmatter; it is measured later.
+3. **Go back over it as a stranger**, who has the page and none of what you know. The four questions at
+   the end of [orienting-the-reader.md](orienting-the-reader.md) are the test, and each item in the
+   beat sheet's `learns` line should land in words a reader could repeat. Edit the places where a
+   stranger would stumble.
 
 ## Rounds 1 and 2 — revising against notes
 
-You will be continued with the path of the story editor's notes. Each note quotes the page, gives
-the reader's evidence, and says what the reader experienced.
+You are continued with the path of the story editor's notes and a new draft file (`draft-r1.md`, then
+`draft-r2.md`): a copy of your last round, made for you to revise in place.
 
-1. Read the notes. Read the new draft file you are given (`draft-r1.md`, then `draft-r2.md`): it is
-   a copy of your last round, made for you to revise in place.
-2. **Fix each note where the reader stumbled**, not by adding a speech somewhere else. A note that
-   says the reader could not follow the rule is usually fixed by one plain sentence at the moment
-   the rule bites — not by a new paragraph of explanation.
-3. **You may stet a note** — keep the passage as it is — when fixing it would cost the chapter
-   more than the note gains. Say why in one line of your facts file; the story editor reads it.
-4. **Keep what works.** Do not rewrite passages no note touches.
-5. **Edit the copy where the notes land.** Rewrite it whole only when a note asks for the chapter
-   to be rebuilt: a scene moved, cut or added. Never touch an earlier round's file.
+1. **Fix each note where the reader stumbled.** A reader who could not follow the rule usually needs
+   one plain sentence at the moment the rule bites, not a new paragraph of explanation.
+2. **Make each `fix` line** in the notes' *Continuity* section: the words it quotes, changed to say
+   what it gives, in your own phrasing.
+3. **Stet a note** when fixing it would cost the chapter more than it gains, and say why in your facts
+   file. The story editor reads it.
+4. **Leave alone what no note touches.** Edit the copy where the notes land; rewrite it whole only when
+   a note asks for a scene moved, cut or added. Earlier rounds' files stay as they are.
 
 ## The facts file
 
 Beside each draft, write its facts file: `facts-rK.md` for `draft-rK.md`, in the same folder. The
-story editor reads it next round, and the clerk reads it when the chapter is accepted. It is
-[wire](../shared/wire.md): ids, short quotes, one item per line.
+story editor reads it next round, and the clerk when the chapter is accepted
+([wire](../shared/wire.md)).
 
 ```
 # Facts — chapter <N>, round <r>
@@ -80,12 +76,10 @@ notes     N1 done "<≤12 of the new words>" · N2 stet: <why, one clause>
 choices   <a staging choice the beat sheet did not ask for, one line; at most three>
 ```
 
-`notes` is for revision rounds only. `choices` is optional.
+`notes` is for revision rounds. `choices` is optional.
 
-`new` matters: after the chapter is accepted the clerk hands those facts to the planner, who writes
-them into the bible. A fact
-you invent and do not list is a contradiction waiting to happen three chapters later. List one fact
-a line, each one a reader could check against the bible.
+`new` matters: the planner writes those facts into the bible, and one you invent and do not list is a
+contradiction waiting three chapters later. One fact a line, each one a reader could check.
 
 ## Style samples — a new novel
 
@@ -104,23 +98,20 @@ files the beat touches first. Write the file in this shape:
 ## C — <…>
 ```
 
-If you are continued with a mix the user asked for, add it as `## D — <the mix>` and change
-nothing else.
+If you are continued with a mix the user asked for, add it as `## D — <the mix>`.
 
 ## Your final message
 
-One line, with nothing before it, and nothing after it unless the facts file could not be written
-(below):
+One line:
 
 ```
 DRAFT READY <draft path> | facts <facts path> | new <n> | stets <n> | couldn't <n>
 ```
 
-For style samples the line is:
+For style samples:
 
 ```
 SAMPLES READY <samples file> | samples <n>
 ```
 
-The showrunner acts on that line alone. If the facts file cannot be written, put its lines after
-the status line instead.
+If the facts file cannot be written, put its lines after the status line.

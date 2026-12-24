@@ -1,6 +1,7 @@
 # Writer — knowledge base
 
-Start with [prompt.md](prompt.md) — your procedure.
+[prompt.md](prompt.md) is your procedure. Pick the docs for what is hard in this chapter: two or three
+that fit help more than all of them.
 
 | doc | open it when |
 |---|---|
@@ -9,10 +10,10 @@ Start with [prompt.md](prompt.md) — your procedure.
 | [scenes.md](scenes.md) | building a scene: a want, an opposition, a changed exit; three or more speakers; somebody has to give ground |
 | [dialogue.md](dialogue.md) | writing any conversation — spoken, not recited |
 | [distinct-voices.md](distinct-voices.md) | a scene with two or more speakers — keeping each one their own mind, from the cast sheet |
-| [narration.md](narration.md) | always, once per chapter — distance, thought without tags or filters, other minds through their first move |
+| [narration.md](narration.md) | every draft — distance, thought without tags or filters, other minds through their first move |
 | [world-on-the-page.md](world-on-the-page.md) | a place, a custom or a rule of the world is on the page — handled, paid for, worked around |
 | [intelligence-on-the-page.md](intelligence-on-the-page.md) | someone deduces, plans, lies or misreads a person |
-| [openings-and-endings.md](openings-and-endings.md) | always — the first lines and the last, and the beat sheet's `hook` |
+| [openings-and-endings.md](openings-and-endings.md) | every draft — the first lines and the last, and the beat sheet's `hook` |
 | [registers.md](registers.md) | drafting style samples for a new novel: one beat in three registers that differ in kind |
 | [../shared/wire.md](../shared/wire.md) | writing the facts file and your status line — ids, short quotes, one item per line |
 | [../shared/format-spec.md](../shared/format-spec.md) | writing the file — channels, viewpoint, numbers, spellings, frontmatter |
@@ -24,7 +25,7 @@ Start with [prompt.md](prompt.md) — your procedure.
 | [toggle-combat.md](toggle-combat.md) | `optional.combat-choreography: on` | the chapter has a fight |
 | [toggle-battle-scale.md](toggle-battle-scale.md) | `optional.battle-scale: on` | an engagement too big for anyone to see whole |
 | [toggle-comedy.md](toggle-comedy.md) | `optional.comedy-levity: on` | the beat sheet places a comic beat, or a character with wit is on the page |
-| [toggle-slice-of-life.md](toggle-slice-of-life.md) | `optional.slice-of-life-texture: on` | always, when on — work, food, money and small rituals inside the scenes |
+| [toggle-slice-of-life.md](toggle-slice-of-life.md) | `optional.slice-of-life-texture: on` | drafting any chapter — work, food, money and small rituals inside the scenes |
 | [toggle-grimdark.md](toggle-grimdark.md) | `optional.grimdark-consequences: on` | a death, an injury or a moral cost is on the page |
 | [toggle-pov-switch.md](toggle-pov-switch.md) | `pov.switch_granularity` other than `never` | the chapter or a scene is in another viewpoint |
-| [toggle-fanfic.md](toggle-fanfic.md) | `genre: fanfic` | always, when on — the arrival, canon names for a reader who has never met them, a canon mind looking at the protagonist |
+| [toggle-fanfic.md](toggle-fanfic.md) | `genre: fanfic` | drafting any chapter — the arrival, canon names for a reader who has never met them, a canon mind looking at the protagonist |

@@ -5,9 +5,8 @@ Checks (OKF, and this repo's wiring):
   * every `.md` under `kb/` except an `index.md` has frontmatter with a non-empty `type`;
   * every doc in a role's folder is linked from that role's `index.md`, and every link in an index
     resolves;
-  * every `.claude/agents/*.md` names a `kb/<role>/prompt.md` that exists, and an agent on a
-    Sonnet model runs at effort `high` (warn: below it Sonnet 5.5 loses more than it saves, above
-    it Opus at `medium` is cheaper for the same score; docs/experiments/2026-10-04-model-effort.md);
+  * every `.claude/agents/*.md` names a `kb/<role>/prompt.md` that exists, and one that names a
+    model names its effort too (warn: without it the agent runs at the session's);
   * a doc over CONTENTS_OVER lines opens with a `## Contents` list naming each of its `##`
     sections (warn): an agent sees the whole doc's scope before it reads, and can Read one part;
   * a doc links only docs its own bundle's `index.md` or `prompt.md` lists (warn): a doc reached
@@ -47,7 +46,6 @@ NEGATION = re.compile(
 RESERVED = ("index.md",)
 DATED = re.compile(r"\b20\d\d-[01]\d\b|\brun #\d|\bplan 0?\d{1,2}[a-z]?\b|\bsession \d+\b|"
                    r"\blesson \d+", re.I)
-SONNET_EFFORT = "high"
 CONTENTS_OVER = 100     # lines; the skill-authoring guide's threshold for a contents list
 
 
@@ -112,11 +110,9 @@ def check_agents(agents, root, out):
             out.append(("defect", "agent", "%s names %s, which does not exist"
                         % (name, m.group(0))))
         fm, _ = mdio.frontmatter(text)
-        model, effort = str(fm.get("model") or ""), str(fm.get("effort") or "")
-        if "sonnet" in model and effort != SONNET_EFFORT:
-            out.append(("warn", "effort", "%s runs %s at effort %s: Sonnet runs at %s; a role that "
-                        "needs more moves to Opus at medium" % (name, model, effort or "(default)",
-                                                                SONNET_EFFORT)))
+        if fm.get("model") and not fm.get("effort"):
+            out.append(("warn", "effort", "%s names a model and no effort: the agent would run at the "
+                        "session's" % name))
 
 
 def check_depth(kb, out):

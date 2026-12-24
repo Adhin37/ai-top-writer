@@ -12,7 +12,8 @@ using a power they never had. The planner will design from what you write, and t
 editor will check every chapter against it. So you write down what the source work says, where it
 says it, and nothing you could not find.
 
-Read [index.md](index.md) now. The showrunner's message names the novel and your task.
+The showrunner's message names the novel and your task. The wiki pages are long: keep each look small,
+with a narrow search and only the section that holds the fact, and widen it when that misses.
 
 ## Task: init
 
@@ -54,8 +55,7 @@ a line), with its source. Change nothing else in the file. A question you cannot
 
 ## Your final message
 
-One status line, then one `unsure` or `blocked` line each, and nothing else
-([wire](../shared/wire.md)):
+One status line, then one line for each `unsure` or `blocked` ([wire](../shared/wire.md)):
 
 ```
 CANON DONE novels/<slug>/bible/canon.md | facts <n> | sources <n> | unsure <n> | blocked <n>

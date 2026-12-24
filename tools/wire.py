@@ -51,8 +51,9 @@ MAX_NOTES = 5
 MAX_CHOICES = 3
 FINDING = re.compile(r"^F(\d+)\s+(\S+)\s+(.*)$")
 FINDING_KINDS = ("bible", "state", "time", "travel", "lexicon", "number", "know")
-FACT_KINDS = ("bible", "state", "time", "travel", "know")     # the story editor answers these
-ANSWER = re.compile(r"^(F\d+)\s+(?:N\d+\b|dismissed\b\s*\S)")
+FACT_KINDS = ("bible", "state", "time", "travel", "number", "know")   # the story editor answers these
+FIX = re.compile(r'^(F\d+)\s+fix\s+"(.+)"\s*(?:->|→)\s*"(.+)"')
+ANSWER = re.compile(r'^(F\d+)\s+(?:N\d+\b|dismissed\b\s*\S|fix\s+".+"\s*(?:->|→)\s*".+")')
 FOLD_KEYS = ("new", "stale")
 
 
@@ -196,8 +197,9 @@ def check_notes(text):
         found.append(finding("warn", "notes", "REVISE with no notes"))
     for line in secs.get("Continuity", []):
         if line.strip() != "none" and not ANSWER.match(line.strip()):
-            found.append(finding("warn", "continuity", "not `F<n> N<n>` or `F<n> dismissed — "
-                                 "<why>`: %r" % line.strip()[:60]))
+            found.append(finding("warn", "continuity", "not `F<n> N<n>`, `F<n> fix \"<old>\" -> "
+                                 "\"<new>\"` or `F<n> dismissed — <why>`: %r"
+                                 % line.strip()[:60]))
     if not secs.get("Keep"):
         found.append(finding("warn", "keep", "*Keep* is empty"))
     for name, lines in secs.items():
@@ -238,6 +240,13 @@ def answered(text):
     """The finding ids a notes file's *Continuity* section answers."""
     return {m.group(1) for m in map(ANSWER.match, (l.strip() for l in
                                                      sections(text).get("Continuity", []))) if m}
+
+
+def fixes(text):
+    """{finding id: (the draft's words, what they must say)} from a notes file's `fix` lines: the
+    small corrections the line editor makes in an accepted chapter, the writer in a revision."""
+    return {m.group(1): (m.group(2), m.group(3)) for m in map(FIX.match, (
+        l.strip() for l in sections(text).get("Continuity", []))) if m}
 
 
 def check_continuity(text):

@@ -9,7 +9,7 @@ description: Read the live usage of the 5-hour and 7-day limits, the numbers cla
 
 | where | the reading | what you do |
 |---|---|---|
-| the Claude desktop app (Code tab) | the app's own usage tool | `mcp__ccd_session_mgmt__get_usage` (load it with `ToolSearch`), then record it, below. Don't run `live.py` first, and don't look for a `claude` CLI to refresh a login: the app keeps its own |
+| the Claude desktop app (Code tab) | the app's own usage tool | `mcp__ccd_session_mgmt__get_usage` (load it with `ToolSearch`), then record it, below. `live.py` cannot read the app's login |
 | the terminal CLI | the status line (`usage.json`) | nothing; it is written on every turn |
 | the VS Code panel | `live.py`, from the login file | `python3 .claude/skills/usage-detection/scripts/live.py` |
 
@@ -34,5 +34,5 @@ chapter. A missing reading is never a reason to stop a run.
 expired login, or no network. Outside the desktop app, a Claude Code request in that same setup
 refreshes the login.
 
-Act on the live number as on the status line's: 80% of the 5-hour window, finish the step and
-start no new chapter; 95% of either window, the handoff skill.
+Act on the live number as on the status line's: 80% of the 5-hour window, finish the chapter in hand and
+start no new chapter (`kb/showrunner/loop.md`); 95% of either window, the handoff skill.

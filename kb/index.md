@@ -3,8 +3,8 @@ okf_version: "0.2"
 ---
 # Knowledge bases
 
-One bundle per role. Each role reads its own `index.md` first, then its `prompt.md`, then the
-documents its index points to when they apply. One level of disclosure: index, then document.
+One bundle per role. Each role reads its own `prompt.md` and `index.md` first, then the documents its
+index points to when they apply. One level of disclosure: index, then document.
 
 | bundle | who reads it |
 |---|---|

@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import trace  # noqa: E402
 
-OPUS = "claude-opus-5-5"
+OPUS = "claude-opus-5-6"
 
 
 def usage(output, thinking=0, read=0, w5=0, w1=0, inp=0):
@@ -137,7 +137,7 @@ class TraceTest(unittest.TestCase):
         r.input = 20000
         self.assertTrue(r.long_tier())
         self.assertAlmostEqual(sum(r.cost()), (1000 * 2.50 + 90000 * 0.05 + 20000 * 0.50) / 1e6)
-        self.assertFalse(r.long_tier("claude-sonnet-5-5"))
+        self.assertFalse(r.long_tier("claude-sonnet-5-6"))
         sub = os.path.join(self.base, "0123abcd-0000", "subagents", "agent-a3.jsonl")
         row = assistant("2026-01-01T00:00:09.000Z", "s3", usage(500, read=150000))
         row["message"]["model"] = "claude-haiku-5-5"
@@ -195,14 +195,14 @@ class TraceTest(unittest.TestCase):
                          ["roles"]["writer"]["compactions"], 0)
 
     def test_reprice_a_role_token_for_token(self):
-        result = trace.summarise(self.paths, reprice={"writer": "claude-sonnet-5-5"})
+        result = trace.summarise(self.paths, reprice={"writer": "claude-sonnet-5-6"})
         r = result["repriced"]["writer"]
-        self.assertEqual((r["from"], r["model"]), (["claude-opus-5-5"], "claude-sonnet-5-5"))
+        self.assertEqual((r["from"], r["model"]), (["claude-opus-5-6"], "claude-sonnet-5-6"))
         self.assertAlmostEqual(r["usd"], result["roles"]["writer"]["cost"])
         # output 1000 x $10 + 1-hour write 500 x $2 x 2, per million
         self.assertAlmostEqual(r["as"], (1000 * 10 + 500 * 4) / 1e6)
         self.assertNotIn("showrunner", result["repriced"])
-        self.assertIn("writer claude-opus-5-5 -> claude-sonnet-5-5", trace.render(result))
+        self.assertIn("writer claude-opus-5-6 -> claude-sonnet-5-6", trace.render(result))
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(trace.main(["0123", "--transcripts", self.base,
                                          "--reprice", "writer=gpt"]), 1)

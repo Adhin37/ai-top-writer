@@ -18,8 +18,8 @@ roles: [showrunner]
 
 The planner runs the interview (its procedure is `kb/planner/init.md`); you carry it. Each round it
 writes its questions to a file and stops on `PLANNER ASKS`. You show the user the questions, and
-continue the planner with the answers, **verbatim**. You never answer for the user, and you never
-fill a file yourself.
+continue the planner with the answers, **verbatim**. The answers are the user's and the files are the
+planner's; the one exception is a test run, below.
 
 ## In a test run: the answer sheet first
 

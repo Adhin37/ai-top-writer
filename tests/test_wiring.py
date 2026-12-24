@@ -77,8 +77,8 @@ class AgentWiringTest(unittest.TestCase):
             self.assertRegex(models[name], r"^(opus|claude-opus-[\d-]+)$", name)
         for name in ("beta-reader", "line-editor", "continuity-editor", "clerk"):
             self.assertRegex(models[name], r"^(sonnet|claude-sonnet-[\d-]+)$", name)
-        self.assertEqual(models["judge"], "claude-opus-5")
-        self.assertEqual(models["judge--fable"], "claude-fable-5-1")  # the panel's second model
+        self.assertEqual(models["judge"], "claude-opus-5-6")
+        self.assertEqual(models["judge--sonnet"], "claude-sonnet-5-6")  # the panel's second model
 
     def test_settings_wire_the_guard(self):
         settings = json.loads(read(os.path.join(ROOT, ".claude", "settings.json")))

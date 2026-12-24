@@ -29,38 +29,31 @@ flowchart LR
     R <-->|"the beta reader<br/>sees only this"| RD
 ```
 
-For several chapters in the desktop app, the session you talk to orchestrates: each chapter gets a
-fresh session, so no session carries five chapters' hand-backs on every turn.
-
-```mermaid
-flowchart LR
-    U(["you"]) -->|"/write 5"| O["orchestrator<br/>(your session)"]
-    O -->|"get_usage: room left<br/>for a chapter?"| O
-    O -->|"start_session, fresh"| C1["chapter session N<br/>loop.md: chapter N,<br/>then N+1's beats"]
-    C1 -->|"CHAPTER N DONE"| O
-    O -->|"next, or a resume<br/>after the reset"| C2["chapter session N+1"]
-```
+`/write 5` runs five chapters one after another in the session you talk to, and pauses at a chapter
+boundary when your usage window is nearly spent.
 
 A ninth role, the **judge**, is not in the loop. It reads blind copies in `bench/` for benchmarks,
 with a different questionnaire from the beta reader's, so the room cannot tune itself to its judge.
 
 ## Status
 
-Rebuild in progress. Plans 01 to 07 have run: chapter 1, the wire format, the full loop across
-chapters, the knowledge bases, setting up a new novel, benchmark run #7 (**4.5 / 5 from three blind
-judges**, against 3.5 for skilled-writer's run #6), the cost measurements, and skilled-writer's
-retirement. What is built, and whether a run has shown it working: the *Features* table in
+Rebuild in progress. The whole loop is built and has run: benchmark run #7 scored **4.5 / 5 from
+three blind judges**, against 3.5 for skilled-writer's run #6, and one test novel is 23 chapters long.
+The agents' instructions were since rewritten for Claude Opus 5.6 and Sonnet 5.6
+([plan 14](docs/roadmap/14-instruction-rewrite.md)); no chapter has been written with them yet. What is
+built, and whether a run has shown it working: the *Features* table in
 [docs/roadmap/README.md](docs/roadmap/README.md), which also says what comes next.
 
 ## Using it
 
 Install and setup: [CONTRIBUTING.md](CONTRIBUTING.md#setup). Then open this directory in the Claude
-desktop app's Code tab (or run `claude` in it) (agents register when a session starts) and type one of four commands:
+desktop app's Code tab, or run `claude` in it. Agents register when a session starts, so start it here.
+Type one of four commands:
 
 | command | what it does |
 |---|---|
 | `/new [the story in a few sentences]` | the planner interviews you in seven rounds, each question with an answer it recommends, and writes the bible, cast, premise, reader ledger and arc plan |
-| `/write [n]` | the next chapter (or the next `n`) through the room; in the desktop app, `n` > 1 runs one fresh session a chapter, which this session starts and paces on your usage window |
+| `/write [n]` | the next chapter (or the next `n`) through the room |
 | `/plan [a direction]` | more chapter rows and ledger rows, and what the ledger owes squared with what the plan delivers |
 | `/status` | where the novel stands: chapters, what the page still owes, the reader's last click-next |
 

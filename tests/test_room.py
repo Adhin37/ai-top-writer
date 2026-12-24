@@ -248,6 +248,7 @@ class RoomTest(unittest.TestCase):
         self.assertIn("(draft-r1.md beside it is the unrevised copy", out)
         self.assertIn("REVISE  -> @ continue writer-ch02", out)
         self.assertIn("ACCEPT -> @ spawn line-editor as \"line-editor ch02\"", out)
+        self.assertIn("continuity-r0.md. Notes: novels/long-ebb/work/ch0002/notes-r0.md.", out)
         self.assertIn("into novels/long-ebb/chapters/0002-the-bar.md", out)
 
     def test_judge_logs_the_readers_whole_hand_back(self):
@@ -376,11 +377,37 @@ class RoomTest(unittest.TestCase):
                       'F1 number "he got to eight" | cast/a.md: "two spears" | count\n')
         self.fx.write("work/ch0002/notes-r1.md", "verdict ACCEPT\n\n## Continuity\nnone\n")
         code, out = self.run_room("clerk", self.novel, "2", "1")
-        self.assertIn("Continuity open: novels/long-ebb/work/ch0002/continuity-r1.md.", out)
+        self.assertIn("Continuity open: F1 in novels/long-ebb/work/ch0002/continuity-r1.md.", out)
         self.fx.write("work/ch0002/notes-r1.md", "verdict ACCEPT\n\n## Continuity\nF1 dismissed "
                       "— the escort grew at the step\n")
         code, out = self.run_room("clerk", self.novel, "2", "1")
         self.assertNotIn("Continuity open", out)
+
+    def test_a_fix_closes_a_finding_once_the_chapter_has_it(self):
+        self.clerk_ready(700)
+        self.fx.write("work/ch0002/continuity-r1.md", '# Continuity\nlint x\nchecked y\n'
+                      'F1 number "he got to eight" | cast/a.md: "two spears" | count\n'
+                      'F2 time "by noon" | C0001 header: "dusk" | the same day\n')
+        self.fx.write("work/ch0002/notes-r1.md", 'verdict ACCEPT\n\n## Continuity\nF1 fix '
+                      '"he got to eight" -> "he got to two"\n'
+                      'F2 dismissed — a day has passed\n')
+        self.fx.write("chapters/0002-the-bar.md", DRAFT.replace("She rowed.", "So he got\nto eight."))
+        code, out = self.run_room("clerk", self.novel, "2", "1")
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("answers no continuity", out)
+        self.assertIn("Continuity open: F1 in ", out)
+        self.fx.write("chapters/0002-the-bar.md", DRAFT.replace("She rowed.", "He counted two."))
+        code, out = self.run_room("clerk", self.novel, "2", "1")
+        self.assertNotIn("Continuity open", out)
+
+    def test_a_fix_is_open_while_its_old_words_stand_though_the_new_ones_appear_elsewhere(self):
+        page = "He got to eight. Later he counted two spears and a net."
+        self.assertTrue(room._still_there("got to eight", "counted two", page))
+        self.assertFalse(room._still_there("got to nine", "counted two", page))
+        self.assertFalse(room._still_there("two spears", "two spears and a net", page))
+        self.assertTrue(room._still_there("two spears", "two spears and a net",
+                                          page + " Two hands, two spears."))
+        self.assertTrue(room._still_there("two spears and a net", "two spears", page))
 
     def test_clerk_asks_the_reader_to_compress_first_over_the_cap(self):
         self.clerk_ready(812)

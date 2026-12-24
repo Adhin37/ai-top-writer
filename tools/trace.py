@@ -74,10 +74,13 @@ MILLION = 1000000.0
 # $ per million tokens: input, output, cache read. The rates plan 01's write-up used (from the
 # claude-api skill); a cache write costs 1.25x input for 5 minutes, 2x for an hour.
 RATES = {
+    "claude-fable-5-2": (8.00, 40.00, 0.20),
     "claude-fable-5-1": (10.00, 50.00, 0.25),
+    "claude-opus-5-6": (4.00, 20.00, 0.20),
     "claude-opus-5-5": (4.00, 20.00, 0.20),
     "claude-opus-5": (5.00, 25.00, 0.50),
-    "claude-sonnet-5-5": (2.00, 10.00, 0.20),
+    "claude-sonnet-5-6": (2.00, 10.00, 0.10),
+    "claude-sonnet-5-5": (2.00, 10.00, 0.10),
     "claude-sonnet-5": (2.00, 10.00, 0.20),
     "claude-haiku-4-5": (1.00, 5.00, 0.10),
     "claude-haiku-5-5": (0.10, 0.50, 0.01),

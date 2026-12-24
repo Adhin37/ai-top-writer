@@ -31,23 +31,24 @@ What carries over from skilled-writer: [lessons.md](lessons.md).
    `docs/`, which no subagent reads.
 7. **Nothing gates on a number.** Word count, dialogue share and speech targets were each tried as
    ship gates and each was gamed within a few chapters. Tools report; judgement decides.
-8. **Quality first.** Opus where the judgement or the prose is the product, Sonnet elsewhere. Cost
-   is optimised later, only where a blind comparison cannot tell the difference.
+8. **Quality first.** Opus where the judgement or the prose is the product, Sonnet elsewhere, both at
+   `medium` effort, the vendor's starting point for the 5.6 models. Raise a role only on evidence that
+   it misses things ([roadmap/14](roadmap/14-instruction-rewrite.md)).
 
 ## Roles
 
 | role | agent | model, effort | reads | writes | job |
 |---|---|---|---|---|---|
 | **showrunner** | main session | (session) | everything | `bench/`, `reading/` via tools; nothing in `novels/` beyond setup copies | runs the loop, approves beat sheets, relays hand-offs verbatim |
-| **planner** | `planner` | opus, high | novel, `reading/*/notes.md` | `novel.md`, `bible/`, `plan/`, `state/` seeds, `work/` | the new-novel interview; world, cast, arcs; `premise.md`; reader ledger; each chapter's beat sheet; folds new facts into the bible |
-| **writer** | `writer` | opus, high | novel (not `reading/`, not `bench/`) | `work/`, `chapters/` | prose from the beat sheet; revises warm against the editor's notes; may *stet* a note with a reason |
-| **beta reader** | `beta-reader` | sonnet, high | its reading folder only | its reading folder | retell, world-as-understood, who's who, terms guessed, confusion and skim quotes, best moment, predictions, click-next; keeps its notes |
-| **story editor** | `story-editor` | opus, medium | novel, reading reports | `work/` | grades the retell against the ledger; merges reader (and continuity) reports against the beat sheet's intent; from ch 3 weighs `tools/history.py`'s two-hander and tempo runs; ACCEPT or ≤5 notes |
-| **line editor** | `line-editor` | sonnet, high | novel (not `reading/`) | `work/`, `chapters/` | one polish pass after ACCEPT: AI-default tells, tics, format, numerals, lexicon, voice cadence; from ch 3 `tools/history.py`'s motif and signature counts across the book |
-| **continuity editor** | `continuity-editor` | sonnet, high | novel (not `reading/`) | `work/` | every round, beside the reader: contradictions with the bible and state, time and travel, spelling and number drift, who could know what; starts from `tools/precheck.py`'s lookup and the lint report |
-| **clerk** | `clerk` | sonnet, high | novel, reading folder | `state/`, ledger status, the reader's shelf, `work/` | the state write after the line pass; copies the accepted round's reader notes into memory; lists new facts for the planner's fold |
-| **canon researcher** | `canon-researcher` | sonnet, high | novel (not `reading/`), the web: fan wikis through their API (`tools/canon_fetch.py`), other pages with WebFetch | `bible/canon.md`, `work/canon/` | fan fiction only: after init's round 1, the sourced canon dossier (scope, cast with ages and status at the story's start, timeline, world, terms, conflicts, what fans expect, what it could not source); later, the planner's `gap canon` lookups. Records what the source says; designs nothing. A site that refuses it is reported `blocked`, never worked around |
-| **judge** | `judge`, `judge--fable` | `claude-opus-5` and `claude-fable-5-1`, pinned; high | `bench/*/blind/` only | nothing | not in the loop: the blind benchmark reader, with a different questionnaire from the beta reader's so the loop cannot tune itself to its judge; a panel on two models, neither a loop model, because copies of one model share one taste |
+| **planner** | `planner` | opus, medium | novel, `reading/*/notes.md` | `novel.md`, `bible/`, `plan/`, `state/` seeds, `work/` | the new-novel interview; world, cast, arcs; `premise.md`; reader ledger; each chapter's beat sheet; folds new facts into the bible |
+| **writer** | `writer` | opus, medium | novel (not `reading/`, not `bench/`) | `work/`, `chapters/` | prose from the beat sheet; revises warm against the editor's notes; may *stet* a note with a reason |
+| **beta reader** | `beta-reader` | sonnet, medium | its reading folder only | its reading folder | retell, world-as-understood, who's who, terms guessed, confusion and skim quotes, best moment, predictions, click-next; keeps its notes |
+| **story editor** | `story-editor` | opus, medium | novel, reading reports | `work/` | grades the retell against the ledger; merges reader (and continuity) reports against the beat sheet's intent; from ch 3 weighs `tools/history.py`'s two-hander and tempo runs; answers each continuity finding (a note, a small `fix`, or a dismissal); ACCEPT or ≤5 notes |
+| **line editor** | `line-editor` | sonnet, medium | novel (not `reading/`) | `work/`, `chapters/` | one polish pass after ACCEPT: the story editor's `fix` lines, AI-default tells, tics, format, numerals, lexicon, voice cadence; from ch 3 `tools/history.py`'s motif and signature counts across the book |
+| **continuity editor** | `continuity-editor` | sonnet, medium | novel (not `reading/`) | `work/` | every round, beside the reader: contradictions with the bible and state, time and travel, spelling and number drift, who could know what; starts from `tools/precheck.py`'s lookup and the lint report |
+| **clerk** | `clerk` | sonnet, medium | novel, reading folder | `state/`, ledger status, the reader's shelf, `work/` | the state write after the line pass; copies the accepted round's reader notes into memory; lists new facts for the planner's fold |
+| **canon researcher** | `canon-researcher` | sonnet, medium | novel (not `reading/`), the web: fan wikis through their API (`tools/canon_fetch.py`), other pages with WebFetch | `bible/canon.md`, `work/canon/` | fan fiction only: after init's round 1, the sourced canon dossier (scope, cast with ages and status at the story's start, timeline, world, terms, conflicts, what fans expect, what it could not source); later, the planner's `gap canon` lookups. Records what the source says; designs nothing. A site that refuses it is reported `blocked`, never worked around |
+| **judge** | `judge`, `judge--sonnet` | `claude-opus-5-6` and `claude-sonnet-5-6`, pinned; high | `bench/*/blind/` only | nothing | not in the loop: the blind benchmark reader, with a different questionnaire from the beta reader's so the loop cannot tune itself to its judge; the panel is one of each, because copies of one model share one taste. Both models also work in the loop, so the score is weak evidence alone ([test-run-protocol.md](test-run-protocol.md) §7) |
 
 ## The loop, per chapter
 
@@ -95,16 +96,22 @@ shelf per novel, `reading/<id>/shelf/`. Each round's reader works in a fresh vie
 copies only the accepted round's notes back. Every 10 chapters a fresh reader re-reads everything,
 and its notes replace the running ones, which catches drift. `tools/reading.py` does all of it.
 
+**What a revision is for.** A round costs a writer, a reader and two editors, and can lose what
+worked. So REVISE is for what a reader would feel: an owed item missing, the event reported instead
+of played, a reader lost where it matters, a finding that needs a scene changed. A finding that a few
+words put right is a `fix` line in the notes' *Continuity* section, and the line editor makes it on
+ACCEPT (the writer does, on REVISE). `room.py clerk` names to the clerk each finding the chapter
+kept.
+
 **Why the line editor runs once, after ACCEPT:** polishing a draft that is about to be rewritten is
 wasted work, and a committee that polishes every round sands the voice off.
 
-**Sessions, in the desktop app** ([kb/showrunner/sessions.md](../kb/showrunner/sessions.md)): for
-more than one chapter, the session the user talks to orchestrates and each chapter runs in a fresh
-session of its own, started with the app's `start_session` and paced on its `get_usage`. Every
-response re-reads the session's whole context, so a session that carries five chapters' hand-backs
-pays for them on every turn: run #12's showrunner held 193k after one chapter and cost more than the
-writer. A chapter session also writes the next chapter's beats while its planner is warm, so the
-boundary loses no warm agent. The roles stay subagents, never sessions: a session loads
+**Sessions.** `/write n` runs its chapters one after another in the session the user talks to; the
+files hold the state, so a compaction loses nothing `room.py where` cannot say. A separate session is
+for when the user asks for one, or when an agent file changed
+([kb/showrunner/sessions.md](../kb/showrunner/sessions.md)). Run #12 tried one session a chapter under
+an orchestrator: the chapter sessions' showrunners were cheaper, but the orchestrator added $1.5–3.5 a
+chapter and waited on wake-up turns. The roles stay subagents, never sessions: a session loads
 `CLAUDE.md`, the memory and the tools, which no role may carry (see *Isolation*).
 
 ## A new novel
@@ -139,10 +146,11 @@ are thin procedures over [kb/showrunner/](../kb/showrunner/index.md) and `tools/
 
 ## Knowledge bases
 
-Each role has an OKF bundle in `kb/<role>/`: an `index.md` the role reads first, a `prompt.md` with
-its procedure, and typed documents it opens when they apply. One level of disclosure: index, then
-doc. Shared documents (the format spec, retell grading, the wire format, the state format, the canon dossier's format) sit in
-`kb/shared/` and are linked from each index that uses them.
+Each role has an OKF bundle in `kb/<role>/`: a `prompt.md` with its procedure and an `index.md` that
+says when each typed document helps (the role reads both first), and the documents, opened when they
+apply. One level of disclosure: index, then doc. Shared documents (the format spec, retell grading, the
+wire format, the state format, the canon dossier's format) sit in `kb/shared/` and are linked from each
+index that uses them.
 
 Plan 03 distilled skilled-writer's 44 skills and 119 cards (~160k words) into 51 docs (~26k
 words; ~33k with the prompts and indexes), mapped skill by skill in [kb-mapping.md](kb-mapping.md):
@@ -157,8 +165,8 @@ words; ~33k with the prompts and indexes), mapped skill by skill in [kb-mapping.
 `tools/kb_check.py` checks the bundles' shape, sweeps them for a novel's proper nouns
 (`--novel`), and prints words and negations per doc, as information.
 
-**Loading.** The agent files in `.claude/agents/` are thin: frontmatter plus "read your prompt".
-A prompt can be improved mid-session without restarting it (agents register at session start).
+**Loading.** The agent files in `.claude/agents/` are thin: frontmatter plus "read your prompt and
+index". A prompt can be improved mid-session without restarting it (agents register at session start).
 Plan 03 checked the transcripts of plans 01–02: every one of 111 spawns read its `prompt.md` first,
 and the working roles read their `index.md` in 37 of 41. So the prompt stays out of the agent body
 and is not preloaded.
@@ -182,7 +190,7 @@ in `tools/guard.py`.
 | story editor | everything except `bench/`, `docs/`, `kb/judge/` | `novels/*/work/**` |
 | continuity editor | everything except `reading/`, `bench/`, `docs/`, `kb/beta-reader/`, `kb/judge/` | `novels/*/work/**` |
 | clerk | everything except `bench/`, `docs/`, `kb/judge/` | `novels/*/{state,plan,work}/**`, `reading/**` |
-| canon researcher | everything except `reading/`, `bench/`, `docs/`, the critics' and judge's `kb/` folders | `novels/*/bible/canon.md`, `novels/*/work/canon/**`; its shell runs `tools/canon_fetch.py` only |
+| canon researcher | everything except `reading/`, `bench/`, `docs/`, the critics' and judge's `kb/` folders | `novels/*/bible/canon.md`, `novels/*/work/canon/**`; its shell runs `tools/canon_fetch.py` and `tools/scaffold.py` only |
 | main session | everything | everything — except `novels/**` while a `.test-run` file exists |
 | any other agent | not judged (fails open) | not judged |
 
@@ -200,7 +208,7 @@ instrument instead of the craft.
 them. The continuity editor and the clerk have `Bash` to run the tools (`lint.py`,
 `state_check.py`, `reading.py`, `wire.py`), and the guard lets them run nothing else:
 `python3 tools/<name>.py …`, optionally piped into `head` or `tail`. The canon researcher's shell
-runs `tools/canon_fetch.py` and nothing else. `cat reading/…` or
+runs `tools/canon_fetch.py` and `tools/scaffold.py`, and nothing else. `cat reading/…` or
 `python3 -c` would walk around every rule above. A tool's own reads are not routed; the tools are
 the repository's, and none prints a rubric.
 

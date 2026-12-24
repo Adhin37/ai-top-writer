@@ -75,12 +75,12 @@ class KbCheckTest(unittest.TestCase):
         self.write(".claude/agents/clerk.md", "---\nname: clerk\n---\nRead `kb/clerk/prompt.md`.\n")
         self.assertIn(("defect", "agent"), self.found())
 
-    def test_a_sonnet_agent_off_high_effort(self):
-        self.write(".claude/agents/clerk.md", "---\nname: clerk\nmodel: claude-sonnet-5-5\n"
-                   "effort: medium\n---\nRead `kb/writer/prompt.md`.\n")
+    def test_an_agent_with_a_model_names_its_effort(self):
+        self.write(".claude/agents/clerk.md", "---\nname: clerk\nmodel: claude-sonnet-5-6\n"
+                   "---\nRead `kb/writer/prompt.md`.\n")
         self.assertIn(("warn", "effort"), self.found())
-        self.write(".claude/agents/clerk.md", "---\nname: clerk\nmodel: claude-sonnet-5-5\n"
-                   "effort: high\n---\nRead `kb/writer/prompt.md`.\n")
+        self.write(".claude/agents/clerk.md", "---\nname: clerk\nmodel: claude-sonnet-5-6\n"
+                   "effort: medium\n---\nRead `kb/writer/prompt.md`.\n")
         self.assertNotIn(("warn", "effort"), self.found())
 
     def test_a_long_doc_needs_contents_naming_its_sections(self):

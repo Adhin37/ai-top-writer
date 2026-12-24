@@ -214,11 +214,11 @@ class UsageTest(unittest.TestCase):
                                                 "agent_id": "a1"}, self.root))
 
     def test_statusline_prints_the_windows(self):
-        payload = {"model": {"display_name": "Opus 5.5"},
+        payload = {"model": {"display_name": "Opus 5.6"},
                    "rate_limits": {"five_hour": {"used_percentage": 63.4, "resets_at": FUTURE},
                                    "seven_day": {"used_percentage": 44}}}
         text = statusline.line(payload)
-        self.assertTrue(text.startswith("Opus 5.5 · 5h 63% (resets "), text)
+        self.assertTrue(text.startswith("Opus 5.6 · 5h 63% (resets "), text)
         self.assertTrue(text.endswith(" · 7d 44%"), text)
         self.assertEqual(statusline.line({}), "Claude")
 

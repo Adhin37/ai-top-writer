@@ -169,13 +169,13 @@ class BenchTest(unittest.TestCase):
 
     def test_freeze_for_the_planner_stands_before_the_beats(self):
         code, out = self.run_bench("freeze", "novels/long-ebb", "2", "0", "plan", "med",
-                                   "--role", "planner", "--agent", "planner--medium")
+                                   "--role", "planner", "--agent", "planner--cheap")
         self.assertEqual(code, 0, out)
         copy = self.p("novels", "long-ebb--plan-med")
         self.assertEqual(os.listdir(os.path.join(copy, "work", "ch0002")), [])
         self.assertEqual(os.listdir(os.path.join(copy, "chapters")), ["0001-chapter-1.md"])
         self.assertNotIn("=C0002=", read(os.path.join(copy, "state", "continuity.md")))
-        self.assertIn('@ spawn planner--medium as "planner-ch02"\nNovel: novels/long-ebb--plan-med. '
+        self.assertIn('@ spawn planner--cheap as "planner-ch02"\nNovel: novels/long-ebb--plan-med. '
                       'Task: beats for chapter 2.', out)
 
     def test_freeze_continuity_after_round_0_replays_a_fresh_spawn(self):
@@ -211,8 +211,8 @@ class BenchTest(unittest.TestCase):
         self.assertFalse(os.path.exists(self.p(".claude", "agents", "story-editor--medium.md")))
         code, _ = self.run_bench("arm", "story-editor", "x")
         self.assertEqual(code, 1)
-        for name in ("../../x", "A B", "fable"):        # a path; not a name; the panel's own
-            role = "judge" if name == "fable" else "story-editor"
+        for name in ("../../x", "A B", "sonnet"):        # a path; not a name; the panel's own
+            role = "judge" if name == "sonnet" else "story-editor"
             code, _ = self.run_bench("arm", role, name, "--remove")
             self.assertEqual(code, 1, name)
 
@@ -240,13 +240,13 @@ class BenchTest(unittest.TestCase):
         os.makedirs(self.p("bench", "vt", "blind", "abcd"))
         code, out = self.run_bench("panel", "bench/vt/blind/abcd")
         self.assertEqual(code, 1)
-        for name in ("judge", "judge--fable"):
+        for name in ("judge", "judge--sonnet"):
             self.fx.write("../../.claude/agents/%s.md" % name, "---\nname: %s\n---\n" % name)
         code, out = self.run_bench("panel", "bench/vt/blind/abcd/")
         self.assertEqual(code, 0, out)
-        self.assertEqual(out.count("@ spawn judge as"), 2)
-        self.assertEqual(out.count("@ spawn judge--fable as"), 1)
-        self.assertEqual(out.count("Mode 1 — read. Your folder is bench/vt/blind/abcd/."), 3)
+        self.assertEqual(out.count("@ spawn judge as"), 1)
+        self.assertEqual(out.count("@ spawn judge--sonnet as"), 1)
+        self.assertEqual(out.count("Mode 1 — read. Your folder is bench/vt/blind/abcd/."), 2)
         code, _ = self.run_bench("panel", "bench/vt/abcd")
         self.assertEqual(code, 1)
 

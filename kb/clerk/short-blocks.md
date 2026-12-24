@@ -22,7 +22,7 @@ The world is invented: a habitat where air is billed by the shift.
 kno   Tovi+ Kell signed for the clamp before the leak (the chit) · Tovi+ the recruiter inflates return rates (the crew list) · Tovi+ nine crews this year (the ledger) · Tovi+ the deep crew pays in air (the recruiter) · Tovi+ Ossie walked her to Deck Seven unasked (she saw him) · Tovi? Kell knows she suspects him (his smile) · Kell+ Tovi signed the deep-crew contract (the recruiter told him) · Kell- does not know she has the chit · Ossie+ Tovi is going down-well (she told him) · Ossie- does not know why · the recruiter+ Tovi's brother is nine (she said so) · the clerk? something is wrong with the chits · Tovi- does not know who the first fitter was · Tovi- does not know what "the second one" means
 ```
 
-Fourteen items. Five of them were already true last chapter (the chit, the return rates, the pay in
+Fourteen items. Three of them were already true last chapter (the chit, the return rates, the pay in
 air), two are things nobody will act on, and two are the reader's open questions, which no later
 chapter's continuity check can use.
 

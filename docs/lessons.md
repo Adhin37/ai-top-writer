@@ -167,8 +167,8 @@ as a rule.
     title. Here, two novels from different seeds share five name words (Pell, Aurel, Bram, Orrin,
     Vane), because every planner is a fresh spawn of one model. Run #7's unanimous 4.5 came from
     three copies of Opus 5. Agreement between copies is one vote. The judge panel now has two models
-    (`bench.py panel`), and `scaffold.py check` warns on a name another novel uses
-    ([experiment](experiments/2026-10-04-multiagent-paper.md)).
+    ([test-run-protocol.md](test-run-protocol.md) §7), and `scaffold.py check` warns on a name another
+    novel uses ([experiment](experiments/2026-10-04-multiagent-paper.md)).
 
 ## About the harness and the toolkit's own tests
 
@@ -209,3 +209,10 @@ as a rule.
     `history.gestures()` kept the first companion that reached the top count; its test failed about
     two runs in three, and passed whenever it was run alone and checked once. Break every tie on an
     explicit key, and run a new test a dozen times before trusting a green.
+41. **An instruction outlives the model it was written for.** Prompts tuned to stop one model's habits
+    (read this first, always open that, nothing before or after the line) make the next one slow:
+    run #12's planner spent 70–75% of its tokens thinking at `high`, and a one-word continuity
+    finding cost a whole revision round because no one after the story editor could change a fact.
+    When the model changes, reread every instruction and ask what it is still for. "Always" marks were
+    ignored anyway: the story editor opened two of its eight docs, the continuity editor none of the
+    three marked so.

@@ -63,17 +63,14 @@ Two exceptions, both logged:
   open a new session in this repository. Nothing on disk shows which version of an agent a session
   loaded. In the desktop app, the session that made the changes starts it itself and runs it as
   below; nobody needs to open a terminal.
-- **In the desktop app, one session a chapter; the preparing session orchestrates**
-  ([kb/showrunner/sessions.md](../kb/showrunner/sessions.md)). Run #12's single session reached
-  193k of context after one chapter (pre-flight, protocol, checklist, probes, 40 hand-backs), and
-  every response re-read it: the showrunner was its dearest role ($3.72, against the writer's
-  $2.08). The orchestrator does the pre-flight, the configuration table and `touch .test-run`, then
-  starts each chapter session with the brief's run sentence filled in (the log's path). The first
-  chapter session also probes each loop role (below). The protocol and the checklist stay in the
-  orchestrator's context, never a chapter session's.
+- **In the desktop app, the preparing session starts one run session for all the chapters**
+  ([kb/showrunner/sessions.md](../kb/showrunner/sessions.md)). The preparing session keeps this protocol,
+  the checklist, the pre-flight, the configuration table and `touch .test-run`: run #12's single
+  session carried all of that, and reached 193k of context after one chapter. The run session reads
+  only `loop.md`, probes each loop role (below), and paces itself.
 - **From the desktop app's Code tab (or the terminal CLI), not the VS Code panel.** In the desktop
-  app the orchestrator reads the 5-hour window from the app's usage tool before each chapter and
-  paces the chapter sessions (`sessions.md`); in the terminal the status line feeds `room.py`'s
+  app the run session records the 5-hour window from the app's usage tool before each chapter
+  (`usage-detection`); in the terminal the status line feeds `room.py`'s
   `PAUSE` (`loop.md`). A failing `live.py` stops nothing. And the IDE's markdownlint injects its warnings into agents' contexts (run #7: ~151k characters into the
   planner). `.markdownlintignore` keeps it off `novels/`, `reading/` and `bench/` in the IDE too.
 - **Probe the agents before chapter 1.** Spawn each loop role on a throwaway question: what its
@@ -85,7 +82,7 @@ Two exceptions, both logged:
 - **Pre-flight:**
   ```
   git rev-parse --short HEAD                  # the commit
-  git status --short                          # empty: the orchestrator commits toolkit edits first (CLAUDE.md allows it)
+  git status --short                          # empty: the preparing session commits toolkit edits first (CLAUDE.md allows it)
   date -u +%FT%TZ                             # the UTC start: trace.py --since
   python3 -m unittest discover tests          # must pass
   python3 tools/kb_check.py                   # must be clean
@@ -127,15 +124,21 @@ check with no impression at all.)
 - **What they read:** a prose-only export (`tools/export_prose.py`), in a neutral folder
   `bench/<experiment>/blind/<four random letters>/`, with the key outside `blind/`. The guard keeps
   the judge inside `bench/*/blind/`, `kb/judge/` and `kb/shared/grading.md`.
-- **Who:** a panel of three fresh judges on two models: two `judge` (`claude-opus-5`) and one
-  `judge--fable` (`claude-fable-5-1`), each pinned in its frontmatter and each reading every
-  chapter with the full questionnaire in `kb/judge/prompt.md` (mode 1).
-  `python3 tools/bench.py panel bench/<experiment>/blind/<id>` prints the three dispatches. Their
+- **Who:** a panel of two fresh judges, one on each model: `judge` (`claude-opus-5-6`) and
+  `judge--sonnet` (`claude-sonnet-5-6`), each pinned in its frontmatter and each reading every chapter
+  with the full questionnaire in `kb/judge/prompt.md` (mode 1).
+  `python3 tools/bench.py panel bench/<experiment>/blind/<id>` prints the two dispatches. Their
   verdicts are on its 0–5 scale, anchored to what the judge would do next.
-- **Report the spread, not only the mean:** each score next to its model, and whether the two
-  models agree. Copies of one model share one taste, so their agreement is weak evidence. Run #7's
-  unanimous 4.5 came from three copies of Opus 5. No judge runs on a loop model (Opus 5.5,
-  Sonnet 5.5): the loop must not be judged by its own critics.
+- **What the score can and cannot say.** Report each score next to its model, and whether the two
+  models agree: a second copy of one model would mostly repeat the first. When they differ by a point
+  or more, report both and what each quotes, not a mean. Both models also work in the loop (the user's
+  choice, 2026-12-24: current models only, and Fable is not available on this account), so the panel
+  may favour the loop's habits. Rely on what the judges quote and could not retell more than on the
+  number. Scores up to run #11 came from other models (Opus 5, Fable 5.1): do not compare a new score
+  with them unless the new panel has also read that run's export.
+- **Check each judge's model before reporting the scores:** `python3 tools/trace.py <session-id>
+  --agents` lists the model each agent ran on. In run #11 both Fable judges ran on Opus 5.5 without
+  a warning.
 - **Grading:** each judge's answer to questions 1–2 is graded against `premise.md` by a further fresh
   judge (mode 3), in its own blind folder. Strip the read's header line first if it names its
   folder (plan 01's graders saw `…/blind/<id>/`), and log that you did.
@@ -183,7 +186,7 @@ The fixes come after the run is written up, never during it (§2).
 What the run must also report on, beyond this list: [next-run-checklist.md](next-run-checklist.md).
 
 ```
-before   [ ] desktop: this session orchestrates, a fresh chapter session each (`sessions.md`); or terminal CLI, a fresh session; no agent file edited since
+before   [ ] desktop: this session prepares, one fresh run session writes the chapters (`sessions.md`); or terminal CLI, a fresh session; no agent file edited since
          [ ] a usage reading: the app's (`get_usage`, recorded with `live.py --record`), or the status line
          [ ] no rehearsal chapter; stop declared (five unless the user says otherwise)
          [ ] tests and kb_check pass; commit, session id, UTC start recorded
@@ -201,8 +204,8 @@ during   [ ] no showrunner write under novels/
 after    [ ] stopped at the declared count
          [ ] own impression written before any judge runs
          [ ] nothing modified under kb/ when the judges spawn (git status)
-         [ ] the blind panel on two models (`bench.py panel`); scores reported per model, with the
-             spread; retells graded against premise.md
+         [ ] the blind panel (`bench.py panel`), each judge's model checked; scores
+             reported per model, with the spread; retells graded against premise.md
          [ ] each judge asked what it was handed; contaminants recorded
          [ ] each role's model read back from the transcripts
          [ ] every finding reconciled against the page and routed: example, ledger, or replacing rule

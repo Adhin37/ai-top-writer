@@ -136,8 +136,7 @@ You turn ten readers' notes into findings, and propose where each one goes in th
   - story editor: `promises.md`, `across-chapters.md`;
   - line editor: `ai-default-habits.md`;
   - beta reader: `prompt.md`;
-  - the one-paragraph rules in `CLAUDE.md` (*The principles, short* and *Working on the toolkit
-    itself*).
+  - the rules for a knowledge base in `CONTRIBUTING.md` (*Where a change goes*, *Knowledge bases*).
 
 **Rules for a finding:**
 - **Evidence:** it rests on two books or more, each cited by title and chapter. One book is an

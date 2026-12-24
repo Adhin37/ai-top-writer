@@ -1,11 +1,11 @@
 {
   "effortLevel": "medium",
   "modelSettings": {
-    "claude-opus-5-5": {
+    "claude-opus-5-6": {
       "effortLevel": "medium"
     }
   },
-  "autoCompactWindow": 250000,
+  "autoCompactWindow": 400000,
   "disableClaudeAiConnectors": true,
   "includeGitInstructions": false,
   "permissions": {

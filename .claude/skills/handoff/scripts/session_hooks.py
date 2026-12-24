@@ -37,7 +37,7 @@ import live  # noqa: E402
 
 REBUILD = {"Stop", "SubagentStop", "StopFailure", "SessionEnd", "PreCompact"}
 THRESHOLD = 95
-PAUSE_AT = 80           # the 5-hour window: finish the step, start no new chapter
+PAUSE_AT = 80           # the 5-hour window: finish the chapter, start no new one
 FRESH_S = 600
 LIVE = live.reading     # the live reading's source; tests replace it
 WINDOWS = {"five_hour": "5-hour", "seven_day": "7-day"}
@@ -172,8 +172,8 @@ def usage_warning(root, now=None):
             json.dump(warned, fh)
         when = " (resets %s)" % checkpoint.hm(resets) if resets else ""
         if at == PAUSE_AT:
-            return ("Usage: the 5-hour window is at %d%%%s. Finish the step in hand and start "
-                    "no new chapter: kb/showrunner/loop.md, \"Pause at a chapter boundary\"."
+            return ("Usage: the 5-hour window is at %d%%%s. Finish the chapter in hand, then "
+                    "start no new chapter: kb/showrunner/loop.md, \"Pause at a chapter boundary\"."
                     % (pct, when))
         return ("Usage: the %s limit is at %d%%%s. Use the handoff skill now: spawn no new "
                 "agent, and write the handoff note." % (WINDOWS[key], pct, when))

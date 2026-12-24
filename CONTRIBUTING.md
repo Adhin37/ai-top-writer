@@ -10,8 +10,8 @@ definitions, and Python tools that run the loop. It ships no novels. What the ro
 
 | what | version | why |
 |---|---|---|
-| [Claude Code](https://docs.claude.com/en/docs/claude-code) | recent (agent `effort` frontmatter, `StopFailure` hooks) | runs the room; the Claude desktop app's Code tab is preferred (it runs several chapters as sessions it starts and paces), the terminal CLI also works; not an IDE panel, which injects its diagnostics into agents' contexts |
-| a Claude plan with Opus and Sonnet | — | planner, writer, story editor and judge run on Opus; the rest on Sonnet; the judge panel's second judge runs on Fable |
+| [Claude Code](https://docs.claude.com/en/docs/claude-code) | recent (agent `effort` frontmatter, `StopFailure` hooks) | runs the room; the Claude desktop app's Code tab is preferred, the terminal CLI also works; not an IDE panel, which injects its diagnostics into agents' contexts |
+| a Claude plan with Opus and Sonnet | — | planner, writer, story editor and one judge run on Opus 5.6; the rest, and the second judge, on Sonnet 5.6. Opus 5.6 requires 30-day data retention |
 | Python | 3.8+, as `python3` on `PATH` | the tools, the hooks and the status line call `python3` |
 | git | any | |
 
@@ -77,13 +77,13 @@ flowchart TB
     SET[".claude/settings.json<br/>hooks · permissions"] --> TOOLS
 ```
 
-- **Agent files are thin.** `.claude/agents/<role>.md` holds the model, effort, tools and one line:
-  read `kb/<role>/prompt.md`. The procedure lives in the knowledge base.
+- **Agent files are thin.** `.claude/agents/<role>.md` holds the model, effort, tools and a few lines:
+  read `kb/<role>/prompt.md` and `index.md`. The procedure lives in the knowledge base.
 - **A prompt edit takes effect on the next spawn**; an edit to `.claude/agents/*.md` or
   `.claude/settings.json` may need a new session.
-- **Knowledge bases use [OKF](docs/roadmap/03-knowledge-bases.md):** the role reads `index.md`
-  first, then `prompt.md`, then a typed doc only when it applies. Optional modules are `toggle-*.md`
-  docs, switched on in a novel's `novel.md`.
+- **Knowledge bases use [OKF](docs/roadmap/03-knowledge-bases.md):** the role reads `prompt.md` and
+  `index.md` first, together, then a typed doc only when it applies. Optional modules are
+  `toggle-*.md` docs, switched on in a novel's `novel.md`.
 - **Isolation is a hook.** [tools/guard.py](tools/guard.py) decides what each role may read and
   write (`ROLES`); the table is in [docs/architecture.md](docs/architecture.md#isolation). A new path
   a role needs goes there, with a test in `tests/test_guard.py`.
@@ -121,12 +121,15 @@ flowchart TD
   note or finding it becomes.
 - **No history in a knowledge base.** Why a rule exists goes in `docs/`; an agent reading the past
   is spending attention on it.
+- **Point, don't import.** A pointer says when to read the file: "Before X, read `path`", or an index
+  row's *open it when*. Never `@path`, which loads the file at every launch.
 - **Keep the walls.** Working roles do not read each other's critics' rubrics, and nobody in the loop
   reads the judge's. Don't link across them.
 - **No diagrams in `kb/` or `.claude/agents/`.** No person reads those files.
 
 Run `python3 tools/kb_check.py` after any change: it checks the bundles' shape (frontmatter, every doc
-linked from its index, every agent file pointing at a prompt that exists) and prints words and negations per doc, as information.
+linked from its index, every agent file pointing at a prompt that exists) and prints words and
+negations per doc, as information.
 
 ### Tools (`tools/`)
 

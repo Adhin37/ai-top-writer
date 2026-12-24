@@ -238,9 +238,10 @@ def story_editor(c, k, warm=None):
 
 
 def line_editor(c, k):
-    text = ("Novel: %s. Polish %s into %s. Lint: %s. Continuity: %s."
+    text = ("Novel: %s. Polish %s into %s. Lint: %s. Continuity: %s. Notes: %s."
             % (c.novel, c.wfile("draft-r%d.md" % k), c.chapter_file,
-               c.wfile("lint-r%d.txt" % k), c.wfile("continuity-r%d.md" % k)))
+               c.wfile("lint-r%d.txt" % k), c.wfile("continuity-r%d.md" % k),
+               c.wfile("notes-r%d.md" % k)))
     if c.n >= HISTORY_FROM:
         text += " History: %s." % c.wfile("history-r%d.txt" % k)
     return dispatch("spawn", "line-editor", text, "line-editor ch%02d" % c.n)
@@ -254,27 +255,44 @@ def compress(c, k, words):
 
 
 def open_continuity(c, k):
-    """The accepted round's continuity file when a finding in it is not dismissed in the notes,
-    else None: the story editor accepted over it and the line editor may not change a fact, so the
-    clerk sees it."""
+    """'F1, F3 in <the accepted round's continuity file>', the fact findings the chapter kept, or
+    None. A finding is closed when the notes dismiss it, or when its `fix` was made: the chapter no
+    longer has the draft's words (`_still_there`)."""
     cont, notes = c.wfile("continuity-r%d.md" % k), c.abs(c.wfile("notes-r%d.md" % k))
     if not os.path.isfile(c.abs(cont)):
         return None
-    found = [m.group(1) for m in map(wire.FINDING.match, (l.strip() for l in mdio.read_text(
-        c.abs(cont)).splitlines())) if m]
     said = mdio.read_text(notes) if os.path.isfile(notes) else ""
-    dismissed = set(re.findall(r"^\s*F(\d+)\s+dismissed\b", said, re.M))
-    return cont if [f for f in found if f not in dismissed] else None
+    closed = {"F" + n for n in re.findall(r"^\s*F(\d+)\s+dismissed\b", said, re.M)}
+    fixes = wire.fixes(said)
+    if fixes and os.path.isfile(c.abs(c.chapter_file)):
+        page = _flat(mdio.read_text(c.abs(c.chapter_file)))
+        closed |= {f for f, (old, new) in fixes.items()
+                   if not _still_there(_flat(old), _flat(new), page)}
+    kept = [f for f in wire.fact_findings(mdio.read_text(c.abs(cont))) if f not in closed]
+    return "%s in %s" % (", ".join(kept), cont) if kept else None
+
+
+def _still_there(old, new, page):
+    """True if the page has the uncorrected words. A correction that keeps them and adds to them
+    ('two spears' -> 'two spears and a net') does not count as having them."""
+    return old in (page.replace(new, "\n") if old in new else page)
+
+
+def _flat(text):
+    """Text as a quote is compared: straight quotes, single spaces."""
+    for curly, straight in (("\u2019", "'"), ("\u2018", "'"), ("\u201c", '"'), ("\u201d", '"')):
+        text = text.replace(curly, straight)
+    return " ".join(text.split())
 
 
 def clerk(c, k):
-    cont = open_continuity(c, k)
+    kept = open_continuity(c, k)
     return dispatch("spawn", "clerk", "Novel: %s. Chapter %d: %s. Notes: %s. Facts: %s. Beats: %s. "
                     "Accepted round: %s/." % (c.novel, c.n, c.chapter_file,
                                               c.wfile("notes-r%d.md" % k),
                                               c.wfile("facts-r%d.md" % k), c.wfile("beats.md"),
                                               c.round_dir(k))
-                    + (" Continuity open: %s." % cont if cont else "") + last_block_note(c)
+                    + (" Continuity open: %s." % kept if kept else "") + last_block_note(c)
                     + bible_map_note(c),
                     "clerk ch%02d" % c.n)
 

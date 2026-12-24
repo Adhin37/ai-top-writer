@@ -12,7 +12,7 @@ The story editor grades the beta reader's retell against the rows due each chapt
 marks what landed — so a fact the page never delivered stays visibly owed instead of silently
 assumed.
 
-Three kinds of row:
+Four kinds of row:
 
 - **Facts** — how the world works, in plain words. The premise facts are due in chapter 1.
 - **Faces** — people the reader must meet in person: above all the antagonist, who must be a person
